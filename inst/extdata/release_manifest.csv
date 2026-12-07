@@ -1,4 +1,4 @@
 "file","cohort","bytes","md5","url","data_version"
-"asdeq_shuffles_GSE64018.rds","GSE64018",68772241,"6352fc5ffbaf350cf9bb70a206fbd5c6","","L1-1"
-"asdeq_shuffles_GSE28521_B.rds","GSE28521_B",20381660,"764e60e5f5a403d5e3259b32a430c305","","L1-1"
-"asdeq_shuffles_Velmeshev_tissue.rds","Velmeshev_tissue",68462690,"68b63b93c4903ecf98e5aed1f11013db","","L1-1"
+"asdeq_shuffles_GSE64018.rds","GSE64018",68772241,"6352fc5ffbaf350cf9bb70a206fbd5c6","https://github.com/AK2002GIT/ASDeq/releases/download/v1.0.0/asdeq_shuffles_GSE64018.rds","L1-1"
+"asdeq_shuffles_GSE28521_B.rds","GSE28521_B",20381660,"764e60e5f5a403d5e3259b32a430c305","https://github.com/AK2002GIT/ASDeq/releases/download/v1.0.0/asdeq_shuffles_GSE28521_B.rds","L1-1"
+"asdeq_shuffles_Velmeshev_tissue.rds","Velmeshev_tissue",68462690,"68b63b93c4903ecf98e5aed1f11013db","https://github.com/AK2002GIT/ASDeq/releases/download/v1.0.0/asdeq_shuffles_Velmeshev_tissue.rds","L1-1"

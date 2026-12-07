@@ -1,4 +1,4 @@
-Section: 11_check_and_coverage | started 2026-12-07 11:03 | R version 4.6.0 (2026-04-24 ucrt) 
+Section: 11_check_and_coverage | started 2026-12-07 12:48 | R version 4.6.0 (2026-04-24 ucrt) 
 
 ASDEQ_DATA_DIR for this run: D:/Academia/Anishkiran_Balasundar/ASDeq/release_assets 
 
@@ -15,14 +15,14 @@ R CMD check: 0 errors | 0 warnings | 0 notes
    R/fallback.R   103      97    94.2
        R/gene.R   183     183   100.0
      R/labels.R    28      28   100.0
-    R/rebuild.R   291     228    78.4
+    R/rebuild.R   390     296    75.9
         R/set.R   103      93    90.3
  R/set_engine.R   141     132    93.6
       R/texts.R     9       8    88.9
-          TOTAL   916     818    89.3
+          TOTAL  1015     886    87.3
 
-Lines never run by the tests: 98 (list in dev/logs/11_zero_coverage.csv)
+Lines never run by the tests: 129 (list in dev/logs/11_zero_coverage.csv)
 
-RESULT: errors 0 | warnings 0 | notes 0 | coverage 89.3 %
+RESULT: errors 0 | warnings 0 | notes 0 | coverage 87.3 %
 
 # ---- END OF SECTION 1 ----

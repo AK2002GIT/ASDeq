@@ -1,4 +1,4 @@
-Section: 05_document_and_test | started 2026-12-07 11:01 | R version 4.6.0 (2026-04-24 ucrt) 
+Section: 05_document_and_test | started 2026-12-07 12:36 | R version 4.6.0 (2026-04-24 ucrt) 
 devtools 2.5.2 | roxygen2 8.1.1 | testthat 3.3.2 | data.table 1.18.6.1 
 
 ---- 1. document() ----
@@ -28,7 +28,7 @@ data: ..........................................................
 fallback: .............................
 g6pd: ..................................
 gene: ........................................................
-rebuild: ........................................................................................
+rebuild: ....................................................................................................................................
 rules: ..........................................
 set-real: .....................................................................................................................
 set-toy: .......................................................
@@ -70,6 +70,10 @@ texts: .......................
        test-gene.R
        test-gene.R
        test-gene.R
+    test-rebuild.R
+    test-rebuild.R
+    test-rebuild.R
+    test-rebuild.R
     test-rebuild.R
     test-rebuild.R
     test-rebuild.R
@@ -144,13 +148,17 @@ texts: .......................
                                                                                           bad input stops with a clear message  6      0
                                                                                      the display texts that apply are attached 10      0
                                                              the pipeline copies match the md5 list and every script is listed  8      0
-                                                                                  a dry run prints the plan and writes nothing 15      0
-                                                                                 the dry run counts the input files that exist  7      0
-                                                  stages that are left out need their results, and the stage names are checked  6      0
+                                                                                  a dry run prints the plan and writes nothing 16      0
+                                                                                 the dry run counts the input files that exist  9      0
+                                                  stages that are left out need their results, and the stage names are checked  7      0
                                              a changed pipeline script is found, and a real run refuses to start with problems  4      0
                                                            settings.R is written with the three paths and nothing else changed  7      0
                                                              the work folder gets the scripts, the input record and settings.R  4      0
-                                                                                   the packages named in the scripts are found  3      0
+                                                                                   the packages named in the scripts are found  7      0
+                               the cohort copies match their md5 list, and the cohorts stage checks the name of the raw folder 13      0
+                         the cohorts settings.R gets the data folder and nothing else changes; the work folder gets the copies  6      0
+                                        the cohorts check compares part by part and marks the parts that the later stages read 11      0
+                            the cohorts stage runs the scripts in their own folder, writes the check and stops on a difference  6      0
                                                     a script runs in its own R process; the stop marker and an error exit work  7      0
                                          the files stage builds the data file, the shuffle files, the manifest and the deciles 24      0
                                   the files stage stops on wrong reference runs, missing results and a missing reference cache  3      0
@@ -256,7 +264,11 @@ texts: .......................
    FALSE FALSE       0
    FALSE FALSE       0
    FALSE FALSE       0
+   FALSE FALSE       0
+   FALSE FALSE       0
+   FALSE FALSE       0
+   FALSE FALSE       0
 
-TOTAL: 520 expectations | failed 0 | errors 0 | warnings 0 | skipped 0
+TOTAL: 564 expectations | failed 0 | errors 0 | warnings 0 | skipped 0
 
 # ---- END OF SECTION 1 ----

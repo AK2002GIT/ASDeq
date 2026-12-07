@@ -160,10 +160,48 @@ and 1 is Changed (screening).
 
 ## Rebuild from the raw data
 
-`asdeq_rebuild()` runs the research pipeline again on your own computer and writes the package data files. The default
-is a dry run that checks the scripts, inputs and R packages and prints the plan with the run times measured in the
-research run. The research scripts are copied unchanged into `inst/pipeline` with their md5 list, so their comments keep the names
-used during the research.
+`asdeq_rebuild()` runs the analysis again on your own computer, starting from the raw data, and writes the package data
+files. The default is a dry run: it checks the scripts, the input files and the R packages and prints the plan with the
+run times measured in the research run. A real run needs `dry_run = FALSE`.
+
+```r
+plan <- asdeq_rebuild(source_dir = "path/to/source_folder")   # dry run: checks and prints the plan
+plan$problems                                                 # anything missing
+```
+
+The source folder holds `data/raw/` (the downloaded data) and `codework/` (the stored per-cohort results of the original
+analysis). The stages run in this order:
+
+| Stage | What it does | Time in the research run |
+|---|---|---|
+| `cohorts` | Reruns the per-cohort analyses of GSE64018, GSE28521 and Velmeshev et al. (2019) from the raw files with the original scripts R/01 to R/05, then compares every part that the later stages read with the stored per-cohort results and stops if one differs | about 12 min; R/05 needs about 8 GB of free memory |
+| `atlas` | Velmeshev tissue-level refit, platform check and the atlas of all layers | 5 to 20 min |
+| `development` | Full-gene read of the Velmeshev et al. (2023) development file (off by default) | 5 to 15 min |
+| `reference` | The 200 reference shuffles of the real data | about 1 to 1.5 h |
+| `labels` | Shuffle-calibrated Changed (screening) labels and the reproduction check | a few minutes |
+| `files` | The package data files: pooled bulk cortex table with the array-scale check, expression deciles, shuffle files, manifest | 2 to 5 min |
+
+Raw files that the cohorts stage reads, in `data/raw/`:
+
+- GSE64018 (NCBI GEO): `GSE64018_series_matrix.txt.gz` and `GSE64018/GSE64018_countlevel_12asd_12ctl.txt.gz`. GSE28521
+  (NCBI GEO): `GSE28521_series_matrix.txt.gz` and the platform file `GPL6883.soft.gz`. The scripts download these four
+  from GEO when they are missing.
+- Velmeshev et al. (2019), UCSC Cell Browser dataset "autism": the cell annotation file `Velmeshev2019/meta.tsv`, and
+  `rawMatrix.zip` unpacked into `Velmeshev2019/rawMatrix/` (`matrix.mtx`, `genes.tsv`, `barcodes.tsv`).
+- The supplementary files `41586_2022_5377_MOESM3_ESM.xlsx`, `_MOESM5_ESM.xlsx` and `_MOESM10_ESM.xlsx` of Gandal et al.
+  (2022) in `Gandal2022/`, the SFARI Gene export (one `.csv` file in `SFARI/`) and the BrainSpan files
+  (`expression_matrix.csv`, `rows_metadata.csv`, `columns_metadata.csv`) in `BrainSpan/`. R/04 reads them for look-ups of
+  the original analysis; R/05 uses its list of donors shared with Gandal et al. (2022) to leave those donors out.
+
+The md5 of every input is listed in `inst/cohorts/cohorts_inputs.csv`; `check_md5 = TRUE` compares them in the dry run.
+The original run used R 4.6.0 with the package versions in `inst/cohorts/package_versions.csv` (the MSigDB gene sets come
+from msigdbr 26.1.1). With other versions some results of the original scripts can differ; the cohorts stage lists every
+part that differs and stops only when a part that ASDeq reads differs.
+
+The later stages read the stored per-cohort results that the cohorts stage has checked, and the other layers of the
+research atlas, which are not shipped in the package, from `codework/results`. The scripts are copied unchanged, with md5
+lists: the per-cohort scripts of the original analysis and their `settings.R` in `inst/cohorts`, and the research scripts
+in `inst/pipeline`. Their comments keep the names used during the research.
 
 ## Citation
 

@@ -4,7 +4,7 @@
 pipe_dir <- function() asdeq_pipeline_dir()
 
 # a made-up source folder that holds empty files with the names the given stages need
-fake_source <- function(stages = c("atlas", "reference", "labels", "files")) {
+fake_source <- function(stages = c("cohorts", "atlas", "reference", "labels", "files")) {
   p <- tempfile("source")
   inp <- asdeq_pipeline_inputs(pipe_dir())
   use <- vapply(strsplit(inp$needed_by, ",", fixed = TRUE), function(s) any(s %in% stages), TRUE)
@@ -26,7 +26,7 @@ test_that("the pipeline copies match the md5 list and every script is listed", {
   expect_true(all(man$stage %in% c("setup", ASDEQ_STAGES)))
   expect_true(all(man$role %in% c("setup", "support", "run")))
   expect_equal(man$until[man$file == "R/18_A8_atlas_relabel.R"], "# ======== Part 3")
-  expect_equal(nrow(asdeq_pipeline_inputs(pipe_dir())), 29L)       # 27 in the T-1 record plus 2 others
+  expect_equal(nrow(asdeq_pipeline_inputs(pipe_dir())), 34L)       # 27 in the T-1 record, 2 others, 5 raw files of the cohorts stage
 })
 
 test_that("a dry run prints the plan and writes nothing", {
@@ -34,7 +34,10 @@ test_that("a dry run prints the plan and writes nothing", {
   r <- asdeq_rebuild(p, work_dir = w)
   expect_s3_class(r, "asdeq_rebuild"); expect_true(r$dry_run)
   expect_false(dir.exists(w)); expect_false(dir.exists(p))
-  expect_equal(r$stages, c("atlas", "reference", "labels", "files"))
+  expect_equal(r$stages, c("cohorts", "atlas", "reference", "labels", "files"))
+  expect_equal(r$steps$script[r$steps$stage == "cohorts"],
+               paste0("cohorts/R/", c("01_load_GSE64018.R", "02_bulk_DE_GSE64018.R", "03_replication_GSE28521.R",
+                                      "04_extended_analyses.R", "05_snRNA_Velmeshev.R")))
   expect_equal(r$steps$script[r$steps$stage == "atlas"], c("R/02_tissue_level_and_platform.R", "R/03_atlas_build.R"))
   expect_equal(r$steps$script[r$steps$stage == "reference"], "R/15_A8_reference.R")
   expect_equal(r$steps$script[r$steps$stage == "labels"], "R/18_A8_atlas_relabel.R")
@@ -53,6 +56,8 @@ test_that("the dry run counts the input files that exist", {
   expect_true(all(r$inputs$found))
   expect_false(any(grepl("^Input file missing", r$problems)))
   expect_false("data/raw/Velmeshev2023/velmeshev2023_cortex.h5ad" %in% r$inputs$file)      # development not selected
+  expect_true("data/raw/Velmeshev2019/rawMatrix/matrix.mtx" %in% r$inputs$file)              # cohorts selected by default
+  expect_false("data/raw/Velmeshev2019/rawMatrix/matrix.mtx" %in% asdeq_rebuild(p, work_dir = new_work(), stages = "atlas")$inputs$file)
   r2 <- asdeq_rebuild(p, work_dir = new_work(), stages = c("atlas", "development"))
   expect_true("R/04_development_full_read.R" %in% r2$steps$script)
   expect_true("data/raw/Velmeshev2023/velmeshev2023_cortex.h5ad" %in% r2$inputs$file)
@@ -70,6 +75,7 @@ test_that("stages that are left out need their results, and the stage names are 
   expect_true(any(grepl("results_dir must be", r2$problems)))
   expect_error(asdeq_rebuild(p, stages = "nonsense"), "Unknown stage")
   expect_equal(asdeq_rebuild(p, work_dir = new_work(), stages = c("files", "atlas"))$stages, c("atlas", "files"))
+  expect_equal(asdeq_rebuild(p, work_dir = new_work(), stages = c("files", "atlas", "cohorts"))$stages, c("cohorts", "atlas", "files"))
 })
 
 test_that("a changed pipeline script is found, and a real run refuses to start with problems", {
@@ -116,6 +122,87 @@ test_that("the packages named in the scripts are found", {
   pk <- asdeq_package_state(asdeq_pipeline_manifest(), pipe_dir(), c("atlas", "reference", "labels", "files"))
   expect_true(all(c("DESeq2", "data.table", "metafor", "Matrix") %in% pk$package))
   expect_type(pk$installed, "logical")
+  pk2 <- asdeq_package_state(asdeq_pipeline_manifest(), pipe_dir(), c("cohorts", "files"))
+  expect_true(all(c("GEOquery", "BRETIGEA", "msigdbr", "limma", "fgsea") %in% pk2$package))
+  expect_true(all(c("version_original_run", "version_installed") %in% names(pk2)))
+  expect_equal(pk2$version_original_run[pk2$package == "DESeq2"], "1.52.0")
+  expect_false("version_original_run" %in% names(pk))
+})
+
+# ---- the cohorts stage (chat T-5h) ----
+test_that("the cohort copies match their md5 list, and the cohorts stage checks the name of the raw folder", {
+  cdir <- asdeq_cohorts_dir(); cman <- asdeq_cohorts_manifest()
+  p <- file.path(cdir, cman$file)
+  expect_true(all(file.exists(p)))
+  expect_equal(unname(as.character(tools::md5sum(p))), cman$md5)
+  expect_equal(cman$md5, cman$md5_original)
+  on_disk <- paste0("R/", list.files(file.path(cdir, "R"), pattern = "\\.R$"))
+  expect_setequal(on_disk, cman$file[startsWith(cman$file, "R/")])
+  expect_true(all(cman$role %in% c("setup", "run")))
+  inp <- utils::read.csv(file.path(cdir, "cohorts_inputs.csv"), stringsAsFactors = FALSE)
+  expect_equal(nrow(inp), 22L); expect_false(anyNA(inp$md5)); expect_true(all(nchar(inp$md5) == 32L))
+  expect_true(all(paste0("codework/results/", names(ASDEQ_COHORT_COMPARE)) %in% inp$file))
+  src <- fake_source()
+  r <- asdeq_rebuild(src, work_dir = new_work(), raw_dir = file.path(src, "data", "rawdata"))
+  expect_true(any(grepl("must be called 'raw'", r$problems)))
+  r2 <- asdeq_rebuild(src, work_dir = new_work(), stages = "atlas", raw_dir = file.path(src, "data", "rawdata"))
+  expect_false(any(grepl("must be called 'raw'", r2$problems)))
+  expect_true(all(r$scripts$md5_ok)); expect_true(all(c("cohorts", "atlas") %in% r$scripts$stage))
+})
+
+test_that("the cohorts settings.R gets the data folder and nothing else changes; the work folder gets the copies", {
+  d <- tempfile("cset"); dir.create(d); out <- file.path(d, "settings.R")
+  tpl <- file.path(asdeq_cohorts_dir(), "settings.R")
+  asdeq_write_cohort_settings(tpl, out, "/data/p1/data/raw")
+  a <- readLines(tpl); b <- readLines(out)
+  expect_equal(length(a), length(b)); expect_equal(sum(a != b), 1L)
+  expect_true(any(grepl('^DATA_DIR <- ".*data/p1/data"', b)))
+  bad <- file.path(d, "bad.R"); writeLines("x <- 1", bad)
+  expect_error(asdeq_write_cohort_settings(bad, out, "a/raw"), "exactly one line")
+  w <- new_work(); cman <- asdeq_cohorts_manifest()
+  asdeq_prepare_cohorts_dir(file.path(w, "cohorts"), asdeq_cohorts_dir(), cman, "/p1/data/raw")
+  expect_true(all(file.exists(file.path(w, "cohorts", cman$file))))
+  expect_true(dir.exists(file.path(w, "cohorts", "results", "logs")))
+})
+
+test_that("the cohorts check compares part by part and marks the parts that the later stages read", {
+  root <- tempfile("cmp"); nd <- file.path(root, "new"); od <- file.path(root, "old")
+  for (d in c(nd, od)) dir.create(file.path(d, "processed"), recursive = TRUE)
+  spec <- list("a.rds" = "used1", "processed/b.rds" = "", "c.rds" = "x")
+  saveRDS(list(used1 = 1:3, other = "p"), file.path(nd, "a.rds")); saveRDS(list(used1 = 1:3, other = "q"), file.path(od, "a.rds"))
+  saveRDS(matrix(c(1, 2), 1), file.path(nd, "processed", "b.rds")); saveRDS(matrix(c(1, 2 + 1e-12), 1), file.path(od, "processed", "b.rds"))
+  saveRDS(list(x = 1), file.path(od, "c.rds"))
+  ck <- asdeq_compare_cohorts(nd, od, spec)
+  expect_equal(ck$result[ck$file == "a.rds" & ck$element == "used1"], "identical")
+  expect_false(ck$used[ck$element == "other"]); expect_false(ck$same[ck$element == "other"])
+  expect_true(ck$same[ck$file == "processed/b.rds"]); expect_match(ck$result[ck$file == "processed/b.rds"], "^equal")
+  expect_equal(ck$result[ck$file == "c.rds"], "MISSING in the rerun"); expect_true(ck$used[ck$file == "c.rds"])
+  saveRDS(list(used1 = 1:4), file.path(nd, "a.rds"))
+  ck2 <- asdeq_compare_cohorts(nd, od, spec)
+  expect_equal(ck2$result[ck2$element == "used1"], "DIFFERENT")
+  expect_equal(ck2$result[ck2$element == "other"], "DIFFERENT")
+  expect_equal(asdeq_same_object(NULL, NULL), "identical")
+  expect_equal(names(ASDEQ_COHORT_COMPARE)[3], "GSE64018_all_results.rds")
+})
+
+test_that("the cohorts stage runs the scripts in their own folder, writes the check and stops on a difference", {
+  skip_on_cran()
+  cd <- tempfile("coh"); dir.create(file.path(cd, "R"), recursive = TRUE)
+  writeLines(c("DATA_DIR <- 'x'", "dir.create('results', showWarnings = FALSE)"), file.path(cd, "settings.R"))
+  writeLines(c("source('settings.R')", "saveRDS(list(a = 1, b = DATA_DIR), file.path('results', 'toy.rds'))"), file.path(cd, "R", "01_toy.R"))
+  cman <- data.frame(file = c("settings.R", "R/01_toy.R"), order = 0:1, role = c("setup", "run"), md5 = "", stringsAsFactors = FALSE)
+  src <- tempfile("src"); dir.create(file.path(src, "codework", "results"), recursive = TRUE)
+  saveRDS(list(a = 1, b = "other"), file.path(src, "codework", "results", "toy.rds"))
+  w <- new_work(); dir.create(w, recursive = TRUE)
+  go <- function(spec) asdeq_run_cohorts(w, file.path(w, "results"), cd, cman, file.path(src, "codework"),
+                                         file.path(src, "data", "raw"), spec = spec)
+  ck <- go(list("toy.rds" = "a"))
+  expect_true(all(ck$same[ck$used])); expect_false(ck$same[ck$element == "b"])
+  expect_true(file.exists(file.path(w, "results", "cohorts", "cohorts_check.csv")))
+  expect_true(any(grepl("set by asdeq_rebuild", readLines(file.path(w, "cohorts", "settings.R")))))
+  expect_error(go(list("toy.rds" = "b")), "differ from the stored")
+  writeLines("stop('boom')", file.path(cd, "R", "01_toy.R"))
+  expect_error(go(list("toy.rds" = "a")), "cohorts stage stopped")
 })
 
 test_that("a script runs in its own R process; the stop marker and an error exit work", {

@@ -2,3 +2,4 @@
 
 # the pipeline copies must stay byte-identical on every system (their md5 is tested)
 inst/pipeline/** -text
+inst/cohorts/** -text

@@ -7,7 +7,7 @@
 asdeq_rebuild(
   source_dir,
   work_dir = file.path(getwd(), "ASDeq_rebuild"),
-  stages = c("atlas", "reference", "labels", "files"),
+  stages = c("cohorts", "atlas", "reference", "labels", "files"),
   dry_run = TRUE,
   out_dir = file.path(work_dir, "package_files"),
   results_dir = file.path(work_dir, "results"),
@@ -15,7 +15,8 @@ asdeq_rebuild(
   raw_dir = file.path(source_dir, "data", "raw"),
   check_md5 = FALSE,
   verbose = TRUE,
-  pipeline_dir = asdeq_pipeline_dir()
+  pipeline_dir = asdeq_pipeline_dir(),
+  cohorts_dir = asdeq_cohorts_dir()
 )
 }
 \arguments{
@@ -33,7 +34,7 @@ directory.}
 \item{results_dir}{Folder with the results of the stages. Default: \code{results} inside \code{work_dir}.}
 
 \item{codework_dir, raw_dir}{Folders of the cleaned per-cohort results and of the raw data, if they are not
-\code{codework} and \code{data/raw} inside \code{source_dir}.}
+\code{codework} and \code{data/raw} inside \code{source_dir}. For the cohorts stage the raw data folder must be called \code{raw}.}
 
 \item{check_md5}{If \code{TRUE}, the md5 of every input file is compared with the record already in the dry run (slow for
 large files).}
@@ -41,27 +42,36 @@ large files).}
 \item{verbose}{Print progress messages.}
 
 \item{pipeline_dir}{Folder with the pipeline scripts (advanced; used by the tests).}
+
+\item{cohorts_dir}{Folder with the per-cohort scripts of the cohorts stage (advanced; used by the tests).}
 }
 \value{
 An object of class \code{asdeq_rebuild} with the plan (\code{steps}), the state of the scripts, inputs, earlier results and
-packages, and a list of \code{problems}. After a real run it also holds the files written and a comparison with the data
+packages, and a list of \code{problems}. After a real run it also holds the check of the rerun per-cohort results
+(\code{cohorts_check}), the files written and a comparison with the data
 files of the installed package.
 }
 \description{
-Runs the research pipeline again, step by step, on your own computer, and writes the package data files (the pooled bulk cortex table,
-the expression deciles and the three shuffle files with their manifest) into \code{out_dir}. The scripts are the research
-scripts of the ASDeq research record, copied unchanged into the package (\code{inst/pipeline}); the function writes a
-\code{settings.R} that points them to your folders, and every script checks its input files against the record of the
-source folder (md5), so a changed input stops the run.
+Runs the analysis again, step by step, on your own computer, starting from the raw data, and writes the package data
+files (the pooled bulk cortex table, the expression deciles and the three shuffle files with their manifest) into
+\code{out_dir}. Two sets of scripts are copied unchanged into the package: the per-cohort analysis scripts of the original
+analysis (\code{inst/cohorts}, scripts R/01 to R/05 with their \code{settings.R}) and the research scripts of the ASDeq research
+record (\code{inst/pipeline}). The function writes a \code{settings.R} for each set that points it to your folders, and every
+research script checks its input files against the record of the source folder (md5), so a changed input stops the run.
 }
 \details{
 The default is a \strong{dry run}: it checks the pipeline scripts, the input files, the earlier results and the R packages,
 prints the plan with the times of the research run, and writes nothing. A real run needs \code{dry_run = FALSE}.
 
-Stages, in this order: \code{"atlas"} (about 5 to 20 minutes), \code{"development"} (off by default; reads a 6 GB file),
-\code{"reference"} (the 200 reference shuffles, about 1 to 1.5 hours), \code{"labels"} (a few minutes; this includes the V1
-reproduction check, which stops the run if any check fails) and \code{"files"} (a few minutes). Each script runs in its own
-R process and writes its log into \code{work_dir/results/logs}. A stage that is not selected needs its results to exist
+Stages, in this order: \code{"cohorts"} (about 12 minutes; reruns the per-cohort analyses of GSE64018, GSE28521 and
+Velmeshev et al. 2019 from the raw files in \code{work_dir/cohorts}, then compares every part that the later stages read
+with the stored per-cohort results in \code{codework/results} and stops if one differs; R/05 needs about 8 GB of free
+memory), \code{"atlas"} (about 5 to 20 minutes), \code{"development"} (off by default; reads a 6 GB file), \code{"reference"} (the
+200 reference shuffles, about 1 to 1.5 hours), \code{"labels"} (a few minutes; this includes the V1 reproduction check,
+which stops the run if any check fails) and \code{"files"} (a few minutes). The later stages read the stored per-cohort
+results that the cohorts stage has checked, and the other layers of the research atlas (not shipped in the package)
+from \code{codework/results}. Each script runs in its own R process and writes its log into \code{work_dir/results/logs}
+(\code{work_dir/cohorts/results/logs} for the cohorts stage). A stage that is not selected needs its results to exist
 already in \code{results_dir}. When a script stage is selected, \code{results_dir} must be \code{work_dir/results}, because the scripts
 write there.
 }
@@ -69,5 +79,7 @@ write there.
 \dontrun{
 # check everything and print the plan (nothing is run or written)
 asdeq_rebuild(source_dir = "path/to/source_folder")
+# rerun only the per-cohort analyses from the raw files and check them (about 12 minutes)
+asdeq_rebuild(source_dir = "path/to/source_folder", stages = "cohorts", dry_run = FALSE)
 }
 }

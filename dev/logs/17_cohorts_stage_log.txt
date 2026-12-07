@@ -1,0 +1,169 @@
+Section: 17_cohorts_stage | started 2026-12-07 12:37 | R version 4.6.0 (2026-04-24 ucrt) 
+
+---- 1. dry run of the default plan, with the md5 of every input ----
+ASDeq rebuild plan (dry run: nothing was run or written)
+  source folder      : D:/Academia/AK_MSc_Project/Ak/G6PD_ASDcortex_transcriptomic_reanalysis 
+  work folder        : D:/Academia/Anishkiran_Balasundar/ASDeq/rebuild_check/T5h/run 
+  package files go to: D:/Academia/Anishkiran_Balasundar/ASDeq/rebuild_check/T5h/run/package_files 
+
+ order     stage                              script
+     1   cohorts        cohorts/R/01_load_GSE64018.R
+     2   cohorts     cohorts/R/02_bulk_DE_GSE64018.R
+     3   cohorts cohorts/R/03_replication_GSE28521.R
+     4   cohorts    cohorts/R/04_extended_analyses.R
+     5   cohorts      cohorts/R/05_snRNA_Velmeshev.R
+     6     atlas    R/02_tissue_level_and_platform.R
+     7     atlas                  R/03_atlas_build.R
+     8 reference                 R/15_A8_reference.R
+     9    labels             R/18_A8_atlas_relabel.R
+    10     files                      (package code)
+                                                                                                                                              what
+ per-cohort analyses of GSE64018, GSE28521 and Velmeshev 2019 rerun from the raw files (original R/01 to R/05), checked against the stored results
+ per-cohort analyses of GSE64018, GSE28521 and Velmeshev 2019 rerun from the raw files (original R/01 to R/05), checked against the stored results
+ per-cohort analyses of GSE64018, GSE28521 and Velmeshev 2019 rerun from the raw files (original R/01 to R/05), checked against the stored results
+ per-cohort analyses of GSE64018, GSE28521 and Velmeshev 2019 rerun from the raw files (original R/01 to R/05), checked against the stored results
+ per-cohort analyses of GSE64018, GSE28521 and Velmeshev 2019 rerun from the raw files (original R/01 to R/05), checked against the stored results
+                                                             Velmeshev tissue-level refit, platform check and the atlas of all layers (R/02, R/03)
+                                                             Velmeshev tissue-level refit, platform check and the atlas of all layers (R/02, R/03)
+                                                                                                the 200 reference shuffles of the real data (R/15)
+                                                        shuffle-calibrated Changed labels and the V1 reproduction check (R/18 parts 1 and 2, R/05)
+           the package data files: pooled bulk cortex table with the array-scale check, expression deciles, shuffle files, manifest (package code)
+                                time_in_research_run
+ about 12 min (R/05 needs about 8 GB of free memory)
+ about 12 min (R/05 needs about 8 GB of free memory)
+ about 12 min (R/05 needs about 8 GB of free memory)
+ about 12 min (R/05 needs about 8 GB of free memory)
+ about 12 min (R/05 needs about 8 GB of free memory)
+                                         5 to 20 min
+                                         5 to 20 min
+     about 1 to 1.5 h (the research run took 64 min)
+                                       a few minutes
+                                          2 to 5 min
+
+Pipeline scripts matching their md5 list: 17 of 17
+Input files found: 31 of 31
+R packages installed: 13 of 13
+Packages of the cohorts stage at another version than in the original run: data.table 1.18.6.1 (original 1.18.4), GEOquery 2.80.1 (original 2.80.0), limma 3.68.5 (original 3.68.3), Matrix 1.7.5 (original 1.7-5) 
+  Some results of the original scripts can then differ; the cohorts stage checks the parts that ASDeq reads.
+
+No problems found.
+
+To run: call asdeq_rebuild() again with dry_run = FALSE. Times are from the research run; your computer may differ.
+
+Inputs of the cohorts stage:
+                                                                   file found md5_ok
+                              codework/results/GSE64018_all_results.rds  TRUE   TRUE
+                         codework/results/processed/counts_GSE64018.rds  TRUE   TRUE
+                        codework/results/processed/coldata_GSE64018.rds  TRUE   TRUE
+                      codework/results/GSE28521_replication_results.rds  TRUE   TRUE
+                                 data/raw/GSE28521_series_matrix.txt.gz  TRUE   TRUE
+                                               data/raw/GPL6883.soft.gz  TRUE   TRUE
+                    codework/results/processed/Velmeshev_pseudobulk.rds  TRUE   TRUE
+                                        data/raw/Velmeshev2019/meta.tsv  TRUE   TRUE
+                             data/raw/Velmeshev2019/rawMatrix/genes.tsv  TRUE   TRUE
+                           codework/results/Velmeshev_snRNA_results.rds  TRUE   TRUE
+                           codework/results/Velmeshev_pseudobulk_DE.rds  TRUE   TRUE
+                    data/raw/Gandal2022/41586_2022_5377_MOESM5_ESM.xlsx  TRUE   TRUE
+                    data/raw/Gandal2022/41586_2022_5377_MOESM3_ESM.xlsx  TRUE   TRUE
+ data/raw/SFARI/SFARI-Gene_genes_07-12-2026release_09-29-2026export.csv  TRUE   TRUE
+                                   data/raw/BrainSpan/rows_metadata.csv  TRUE   TRUE
+                                data/raw/BrainSpan/columns_metadata.csv  TRUE   TRUE
+                               data/raw/BrainSpan/expression_matrix.csv  TRUE   TRUE
+                                 data/raw/GSE64018_series_matrix.txt.gz  TRUE   TRUE
+               data/raw/GSE64018/GSE64018_countlevel_12asd_12ctl.txt.gz  TRUE   TRUE
+                   data/raw/Gandal2022/41586_2022_5377_MOESM10_ESM.xlsx  TRUE   TRUE
+                          data/raw/Velmeshev2019/rawMatrix/barcodes.tsv  TRUE   TRUE
+                            data/raw/Velmeshev2019/rawMatrix/matrix.mtx  TRUE   TRUE
+
+R packages:
+      package installed version_original_run version_installed
+      Biobase      TRUE                 <NA>            2.72.0
+     BRETIGEA      TRUE                1.0.3             1.0.3
+   data.table      TRUE               1.18.4          1.18.6.1
+       DESeq2      TRUE               1.52.0            1.52.0
+        fgsea      TRUE               1.38.0            1.38.0
+     GEOquery      TRUE               2.80.0            2.80.1
+        limma      TRUE               3.68.3            3.68.5
+       Matrix      TRUE                1.7-5             1.7.5
+      metafor      TRUE                 <NA>             5.2.1
+      msigdbr      TRUE               26.1.1            26.1.1
+ org.Hs.eg.db      TRUE               3.23.1            3.23.1
+       readxl      TRUE                1.5.0             1.5.0
+   seqgendiff      TRUE                 <NA>             1.2.4
+
+---- 2. real run of the cohorts stage ----
+cohorts stage: 10.3 min
+ASDeq rebuild (finished)
+  source folder      : D:/Academia/AK_MSc_Project/Ak/G6PD_ASDcortex_transcriptomic_reanalysis 
+  work folder        : D:/Academia/Anishkiran_Balasundar/ASDeq/rebuild_check/T5h/run 
+  package files go to: D:/Academia/Anishkiran_Balasundar/ASDeq/rebuild_check/T5h/run/package_files 
+
+ order   stage                              script
+     1 cohorts        cohorts/R/01_load_GSE64018.R
+     2 cohorts     cohorts/R/02_bulk_DE_GSE64018.R
+     3 cohorts cohorts/R/03_replication_GSE28521.R
+     4 cohorts    cohorts/R/04_extended_analyses.R
+     5 cohorts      cohorts/R/05_snRNA_Velmeshev.R
+                                                                                                                                              what
+ per-cohort analyses of GSE64018, GSE28521 and Velmeshev 2019 rerun from the raw files (original R/01 to R/05), checked against the stored results
+ per-cohort analyses of GSE64018, GSE28521 and Velmeshev 2019 rerun from the raw files (original R/01 to R/05), checked against the stored results
+ per-cohort analyses of GSE64018, GSE28521 and Velmeshev 2019 rerun from the raw files (original R/01 to R/05), checked against the stored results
+ per-cohort analyses of GSE64018, GSE28521 and Velmeshev 2019 rerun from the raw files (original R/01 to R/05), checked against the stored results
+ per-cohort analyses of GSE64018, GSE28521 and Velmeshev 2019 rerun from the raw files (original R/01 to R/05), checked against the stored results
+                                time_in_research_run
+ about 12 min (R/05 needs about 8 GB of free memory)
+ about 12 min (R/05 needs about 8 GB of free memory)
+ about 12 min (R/05 needs about 8 GB of free memory)
+ about 12 min (R/05 needs about 8 GB of free memory)
+ about 12 min (R/05 needs about 8 GB of free memory)
+
+Pipeline scripts matching their md5 list: 17 of 17
+Input files found: 22 of 22
+R packages installed: 11 of 11
+Packages of the cohorts stage at another version than in the original run: data.table 1.18.6.1 (original 1.18.4), GEOquery 2.80.1 (original 2.80.0), limma 3.68.5 (original 3.68.3), Matrix 1.7.5 (original 1.7-5) 
+  Some results of the original scripts can then differ; the cohorts stage checks the parts that ASDeq reads.
+
+No problems found.
+
+Cohorts check: 19 of 19 parts read by the later stages are equal to the stored per-cohort results
+
+Check table (file, part, read by ASDeq, same, result, md5 of the file the same):
+                               file        element  used same    result md5_same
+      processed/counts_GSE64018.rds (whole object)  TRUE TRUE identical     TRUE
+     processed/coldata_GSE64018.rds (whole object)  TRUE TRUE identical     TRUE
+           GSE64018_all_results.rds       res_main  TRUE TRUE identical     TRUE
+           GSE64018_all_results.rds        res_mic  TRUE TRUE identical     TRUE
+           GSE64018_all_results.rds       res_cell  TRUE TRUE identical     TRUE
+           GSE64018_all_results.rds      res_males  TRUE TRUE identical     TRUE
+           GSE64018_all_results.rds     res_noseiz  TRUE TRUE identical     TRUE
+           GSE64018_all_results.rds        res_pmi  TRUE TRUE identical     TRUE
+           GSE64018_all_results.rds      ct_scores FALSE TRUE identical     TRUE
+           GSE64018_all_results.rds      gsea_main FALSE TRUE identical     TRUE
+           GSE64018_all_results.rds    gsea_target FALSE TRUE identical     TRUE
+           GSE64018_all_results.rds       gsea_mic FALSE TRUE identical     TRUE
+           GSE64018_all_results.rds      gsea_cell FALSE TRUE identical     TRUE
+           GSE64018_all_results.rds        lfc_tab FALSE TRUE identical     TRUE
+           GSE64018_all_results.rds          p_tab FALSE TRUE identical     TRUE
+           GSE64018_all_results.rds        nes_tab FALSE TRUE identical     TRUE
+           GSE64018_all_results.rds         p_gsea FALSE TRUE identical     TRUE
+           GSE64018_all_results.rds        cor_tab FALSE TRUE identical     TRUE
+   GSE28521_replication_results.rds           tt_A  TRUE TRUE identical     TRUE
+   GSE28521_replication_results.rds           tt_B  TRUE TRUE identical     TRUE
+   GSE28521_replication_results.rds        tc_meta  TRUE TRUE identical     TRUE
+   GSE28521_replication_results.rds        rep_tab FALSE TRUE identical     TRUE
+   GSE28521_replication_results.rds       rep_gsea FALSE TRUE identical     TRUE
+   GSE28521_replication_results.rds        cor_rep FALSE TRUE identical     TRUE
+ processed/Velmeshev_pseudobulk.rds (whole object)  TRUE TRUE identical     TRUE
+        Velmeshev_snRNA_results.rds overlap_donors  TRUE TRUE identical     TRUE
+        Velmeshev_snRNA_results.rds        res_pfc  TRUE TRUE identical     TRUE
+        Velmeshev_snRNA_results.rds        res_acc  TRUE TRUE identical     TRUE
+        Velmeshev_snRNA_results.rds  res_pfc_indep  TRUE TRUE identical     TRUE
+        Velmeshev_snRNA_results.rds   res_pfc_sens  TRUE TRUE identical     TRUE
+        Velmeshev_snRNA_results.rds        pb_info FALSE TRUE identical     TRUE
+        Velmeshev_snRNA_results.rds      prop_test FALSE TRUE identical     TRUE
+        Velmeshev_snRNA_results.rds         nes_ct FALSE TRUE identical     TRUE
+        Velmeshev_snRNA_results.rds     oxphos_all FALSE TRUE identical     TRUE
+        Velmeshev_pseudobulk_DE.rds            pfc  TRUE TRUE identical     TRUE
+        Velmeshev_pseudobulk_DE.rds            acc  TRUE TRUE identical     TRUE
+
+Section 17_cohorts_stage finished 2026-12-07 12:47 

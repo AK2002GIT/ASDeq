@@ -1,0 +1,7 @@
+17_T5h_check | 2026-12-07 12:50 | R version 4.6.0 (2026-04-24 ucrt)
+05 TOTAL: 564 expectations | failed 0 | errors 0 | warnings 0 | skipped 0
+17 cohorts stage: 19 of 19 parts read by ASDeq equal (19 identical); other parts that differ: 0; files with the same md5: 7 of 7
+10 files stage: equal to the package files
+11 R CMD check 0 errors, 0 warnings, 0 notes | coverage 87.3%
+BATCH T-5h DONE in 14 min
+status: finished

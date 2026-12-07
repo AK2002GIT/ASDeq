@@ -1,13 +1,17 @@
-# asdeq_rebuild(): rebuilds the ASDeq data files from the cleaned per-cohort results of the original analysis code and the raw data.
-# The scripts that do the work are the research scripts of the ASDeq research record, copied unchanged into inst/pipeline
-# (md5 list in inst/pipeline/pipeline_manifest.csv; the tests fail when a copy differs from its list).
-# Stages: atlas (R/02, R/03) -> [development (R/04)] -> reference (R/15) -> labels (R/18 parts 1 and 2, with R/05 = V1)
+# asdeq_rebuild(): rebuilds the ASDeq data files from the raw data.
+# Two sets of scripts do the work, both copied unchanged (the tests fail when a copy differs from its md5 list):
+#   inst/cohorts  - the per-cohort analysis scripts of the original analysis (R/01 to R/05) and their settings.R
+#                   (md5 list in inst/cohorts/cohorts_manifest.csv; added in chat T-5h, 7 Dec 2026);
+#   inst/pipeline - the research scripts of the ASDeq research record (md5 list in inst/pipeline/pipeline_manifest.csv).
+# Stages: cohorts (R/01 to R/05 of the original analysis rerun on the raw files, then checked against the stored per-cohort
+#         results) -> atlas (R/02, R/03) -> [development (R/04)] -> reference (R/15) -> labels (R/18 parts 1 and 2, with R/05 = V1)
 #         -> files (package code: pooled bulk cortex table, expression deciles, shuffle files, manifest).
 
-ASDEQ_STAGES <- c("atlas", "development", "reference", "labels", "files")
+ASDEQ_STAGES <- c("cohorts", "atlas", "development", "reference", "labels", "files")
 
 # what each stage must have produced, relative to the results folder
 ASDEQ_STAGE_OUTPUTS <- list(
+  cohorts     = "cohorts/cohorts_check.csv",
   atlas       = c("atlas/atlas_core.rds", "atlas/platform_check.rds", "atlas/Velmeshev2019_tissue_PFC_indep_all_genes.rds"),
   development = c("atlas/dev_group_sums.rds", "atlas/dev_trends_all_genes.rds"),
   reference   = "validation/A8_reference_P.rds",
@@ -20,12 +24,13 @@ ASDEQ_STAGE_NEEDS <- list(reference = "atlas", labels = c("atlas", "reference"),
 
 ASDEQ_STAGE_INFO <- data.frame(
   stage = ASDEQ_STAGES,
-  what = c("Velmeshev tissue-level refit, platform check and the atlas of all layers (R/02, R/03)",
+  what = c("per-cohort analyses of GSE64018, GSE28521 and Velmeshev 2019 rerun from the raw files (original R/01 to R/05), checked against the stored results",
+           "Velmeshev tissue-level refit, platform check and the atlas of all layers (R/02, R/03)",
            "full-gene development read of the large Velmeshev 2023 file (R/04)",
            "the 200 reference shuffles of the real data (R/15)",
            "shuffle-calibrated Changed labels and the V1 reproduction check (R/18 parts 1 and 2, R/05)",
            "the package data files: pooled bulk cortex table with the array-scale check, expression deciles, shuffle files, manifest (package code)"),
-  time = c("5 to 20 min", "5 to 15 min (reads a 6 GB file)", "about 1 to 1.5 h (the research run took 64 min)",
+  time = c("about 12 min (R/05 needs about 8 GB of free memory)", "5 to 20 min", "5 to 15 min (reads a 6 GB file)", "about 1 to 1.5 h (the research run took 64 min)",
            "a few minutes", "2 to 5 min"),
   stringsAsFactors = FALSE)
 
@@ -34,21 +39,38 @@ ASDEQ_EXTRA_INPUTS <- data.frame(
   file = c("codework/results/processed/Eyring_pseudobulk.rds", "data/raw/Velmeshev2023/velmeshev2023_cortex.h5ad"),
   needed_by = c("atlas,reference,labels", "development"), md5 = NA_character_, stringsAsFactors = FALSE)
 
+# the stored per-cohort results that the cohorts stage compares with the rerun ones, and the parts of each that the later
+# stages read ("" = the whole object; every other part of a list is compared too and reported, but it does not stop the run)
+ASDEQ_COHORT_COMPARE <- list(
+  "processed/counts_GSE64018.rds"      = "",
+  "processed/coldata_GSE64018.rds"     = "",
+  "GSE64018_all_results.rds"           = c("res_main", "res_mic", "res_cell", "res_males", "res_noseiz", "res_pmi"),
+  "GSE28521_replication_results.rds"   = c("tt_A", "tt_B", "tc_meta"),
+  "processed/Velmeshev_pseudobulk.rds" = "",
+  "Velmeshev_snRNA_results.rds"        = c("overlap_donors", "res_pfc", "res_acc", "res_pfc_indep", "res_pfc_sens"),
+  "Velmeshev_pseudobulk_DE.rds"        = c("pfc", "acc"))
+
 #' Rebuild the ASDeq data files from the raw data
 #'
-#' Runs the research pipeline again, step by step, on your own computer, and writes the package data files (the pooled bulk cortex table,
-#' the expression deciles and the three shuffle files with their manifest) into `out_dir`. The scripts are the research
-#' scripts of the ASDeq research record, copied unchanged into the package (`inst/pipeline`); the function writes a
-#' `settings.R` that points them to your folders, and every script checks its input files against the record of the
-#' source folder (md5), so a changed input stops the run.
+#' Runs the analysis again, step by step, on your own computer, starting from the raw data, and writes the package data
+#' files (the pooled bulk cortex table, the expression deciles and the three shuffle files with their manifest) into
+#' `out_dir`. Two sets of scripts are copied unchanged into the package: the per-cohort analysis scripts of the original
+#' analysis (`inst/cohorts`, scripts R/01 to R/05 with their `settings.R`) and the research scripts of the ASDeq research
+#' record (`inst/pipeline`). The function writes a `settings.R` for each set that points it to your folders, and every
+#' research script checks its input files against the record of the source folder (md5), so a changed input stops the run.
 #'
 #' The default is a **dry run**: it checks the pipeline scripts, the input files, the earlier results and the R packages,
 #' prints the plan with the times of the research run, and writes nothing. A real run needs `dry_run = FALSE`.
 #'
-#' Stages, in this order: `"atlas"` (about 5 to 20 minutes), `"development"` (off by default; reads a 6 GB file),
-#' `"reference"` (the 200 reference shuffles, about 1 to 1.5 hours), `"labels"` (a few minutes; this includes the V1
-#' reproduction check, which stops the run if any check fails) and `"files"` (a few minutes). Each script runs in its own
-#' R process and writes its log into `work_dir/results/logs`. A stage that is not selected needs its results to exist
+#' Stages, in this order: `"cohorts"` (about 12 minutes; reruns the per-cohort analyses of GSE64018, GSE28521 and
+#' Velmeshev et al. 2019 from the raw files in `work_dir/cohorts`, then compares every part that the later stages read
+#' with the stored per-cohort results in `codework/results` and stops if one differs; R/05 needs about 8 GB of free
+#' memory), `"atlas"` (about 5 to 20 minutes), `"development"` (off by default; reads a 6 GB file), `"reference"` (the
+#' 200 reference shuffles, about 1 to 1.5 hours), `"labels"` (a few minutes; this includes the V1 reproduction check,
+#' which stops the run if any check fails) and `"files"` (a few minutes). The later stages read the stored per-cohort
+#' results that the cohorts stage has checked, and the other layers of the research atlas (not shipped in the package)
+#' from `codework/results`. Each script runs in its own R process and writes its log into `work_dir/results/logs`
+#' (`work_dir/cohorts/results/logs` for the cohorts stage). A stage that is not selected needs its results to exist
 #' already in `results_dir`. When a script stage is selected, `results_dir` must be `work_dir/results`, because the scripts
 #' write there.
 #'
@@ -60,36 +82,42 @@ ASDEQ_EXTRA_INPUTS <- data.frame(
 #' @param out_dir Folder for the rebuilt package data files. Default: `package_files` inside `work_dir`.
 #' @param results_dir Folder with the results of the stages. Default: `results` inside `work_dir`.
 #' @param codework_dir,raw_dir Folders of the cleaned per-cohort results and of the raw data, if they are not
-#'   `codework` and `data/raw` inside `source_dir`.
+#'   `codework` and `data/raw` inside `source_dir`. For the cohorts stage the raw data folder must be called `raw`.
 #' @param check_md5 If `TRUE`, the md5 of every input file is compared with the record already in the dry run (slow for
 #'   large files).
 #' @param verbose Print progress messages.
 #' @param pipeline_dir Folder with the pipeline scripts (advanced; used by the tests).
+#' @param cohorts_dir Folder with the per-cohort scripts of the cohorts stage (advanced; used by the tests).
 #' @return An object of class `asdeq_rebuild` with the plan (`steps`), the state of the scripts, inputs, earlier results and
-#'   packages, and a list of `problems`. After a real run it also holds the files written and a comparison with the data
+#'   packages, and a list of `problems`. After a real run it also holds the check of the rerun per-cohort results
+#'   (`cohorts_check`), the files written and a comparison with the data
 #'   files of the installed package.
 #' @examples
 #' \dontrun{
 #' # check everything and print the plan (nothing is run or written)
 #' asdeq_rebuild(source_dir = "path/to/source_folder")
+#' # rerun only the per-cohort analyses from the raw files and check them (about 12 minutes)
+#' asdeq_rebuild(source_dir = "path/to/source_folder", stages = "cohorts", dry_run = FALSE)
 #' }
 #' @export
 asdeq_rebuild <- function(source_dir, work_dir = file.path(getwd(), "ASDeq_rebuild"),
-                          stages = c("atlas", "reference", "labels", "files"), dry_run = TRUE,
+                          stages = c("cohorts", "atlas", "reference", "labels", "files"), dry_run = TRUE,
                           out_dir = file.path(work_dir, "package_files"), results_dir = file.path(work_dir, "results"),
                           codework_dir = file.path(source_dir, "codework"), raw_dir = file.path(source_dir, "data", "raw"),
-                          check_md5 = FALSE, verbose = TRUE, pipeline_dir = asdeq_pipeline_dir()) {
+                          check_md5 = FALSE, verbose = TRUE, pipeline_dir = asdeq_pipeline_dir(),
+                          cohorts_dir = asdeq_cohorts_dir()) {
   stages <- asdeq_check_stages(stages)
   nz <- function(p) normalizePath(p, winslash = "/", mustWork = FALSE)
   source_dir <- nz(source_dir); work_dir <- nz(work_dir); out_dir <- nz(out_dir); results_dir <- nz(results_dir)
   codework_dir <- nz(codework_dir); raw_dir <- nz(raw_dir)
 
   man     <- asdeq_pipeline_manifest(pipeline_dir)
-  scripts <- asdeq_script_state(man, pipeline_dir)
-  inputs  <- asdeq_input_state(pipeline_dir, stages, codework_dir, raw_dir, check_md5)
+  cman    <- asdeq_cohorts_manifest(cohorts_dir)
+  scripts <- rbind(asdeq_cohort_script_state(cman, cohorts_dir), asdeq_script_state(man, pipeline_dir))
+  inputs  <- asdeq_input_state(pipeline_dir, stages, codework_dir, raw_dir, check_md5, cohorts_dir)
   prereq  <- asdeq_prereq_state(stages, results_dir)
-  pk      <- asdeq_package_state(man, pipeline_dir, stages)
-  steps   <- asdeq_plan_steps(man, stages)
+  pk      <- asdeq_package_state(man, pipeline_dir, stages, cohorts_dir)
+  steps   <- asdeq_plan_steps(man, stages, cman)
 
   problems <- character()
   if (any(!scripts$md5_ok))
@@ -103,14 +131,16 @@ asdeq_rebuild <- function(source_dir, work_dir = file.path(getwd(), "ASDeq_rebui
                                    prereq$file[!prereq$found]))
   if (any(!pk$installed))
     problems <- c(problems, paste0("R package not installed: ", paste(pk$package[!pk$installed], collapse = ", ")))
-  if (any(stages %in% c("atlas", "development", "reference", "labels")) && !identical(results_dir, nz(file.path(work_dir, "results"))))
+  if (any(stages %in% c("cohorts", "atlas", "development", "reference", "labels")) && !identical(results_dir, nz(file.path(work_dir, "results"))))
     problems <- c(problems, "results_dir must be work_dir/results when a script stage is selected (the scripts write there).")
+  if ("cohorts" %in% stages && basename(raw_dir) != "raw")
+    problems <- c(problems, "For the cohorts stage the raw data folder must be called 'raw' (the original scripts read <data folder>/raw).")
 
   res <- structure(list(dry_run = dry_run, stages = stages,
                         paths = list(source_dir = source_dir, codework_dir = codework_dir, raw_dir = raw_dir, work_dir = work_dir,
                                      results_dir = results_dir, out_dir = out_dir),
                         steps = steps, scripts = scripts, inputs = inputs, prereqs = prereq, packages = pk,
-                        problems = problems, files = NULL, comparison = NULL),
+                        problems = problems, cohorts_check = NULL, files = NULL, comparison = NULL),
                    class = "asdeq_rebuild")
   if (dry_run) return(res)
 
@@ -126,6 +156,8 @@ asdeq_rebuild <- function(source_dir, work_dir = file.path(getwd(), "ASDeq_rebui
     if (s == "files") {
       out <- asdeq_build_files(work_dir, results_dir, file.path(codework_dir, "results"), out_dir, verbose = verbose)
       res$files <- out$files; res$comparison <- out$comparison
+    } else if (s == "cohorts") {
+      res$cohorts_check <- asdeq_run_cohorts(work_dir, results_dir, cohorts_dir, cman, codework_dir, raw_dir, say = say)
     } else {
       run <- man[man$stage == s & man$role == "run", , drop = FALSE]
       run <- run[order(run$order), , drop = FALSE]
@@ -156,9 +188,23 @@ print.asdeq_rebuild <- function(x, ...) {
   cat(sprintf("Input files found: %d of %d\n", sum(x$inputs$found), nrow(x$inputs)))
   if (nrow(x$prereqs) > 0L) cat(sprintf("Earlier results found: %d of %d\n", sum(x$prereqs$found), nrow(x$prereqs)))
   cat(sprintf("R packages installed: %d of %d\n", sum(x$packages$installed), nrow(x$packages)))
+  if (!is.null(x$packages$version_original_run)) {
+    v <- x$packages
+    d <- v[!is.na(v$version_original_run) & v$installed & !is.na(v$version_installed) & gsub("-", ".", v$version_installed, fixed = TRUE) != gsub("-", ".", v$version_original_run, fixed = TRUE), , drop = FALSE]
+    if (nrow(d)) cat("Packages of the cohorts stage at another version than in the original run:",
+                     paste0(d$package, " ", d$version_installed, " (original ", d$version_original_run, ")", collapse = ", "),
+                     "\n  Some results of the original scripts can then differ; the cohorts stage checks the parts that ASDeq reads.\n")
+  }
   if (length(x$problems)) {
     cat("\nProblems:\n"); cat(paste0("  - ", x$problems), sep = "\n")
   } else cat("\nNo problems found.\n")
+  if (!is.null(x$cohorts_check)) {
+    ck <- x$cohorts_check
+    cat(sprintf("\nCohorts check: %d of %d parts read by the later stages are equal to the stored per-cohort results",
+                sum(ck$used & ck$same), sum(ck$used)))
+    if (any(!ck$used & !ck$same)) cat(sprintf(" (%d other parts differ; ASDeq does not read them)", sum(!ck$used & !ck$same)))
+    cat("\n")
+  }
   if (!is.null(x$comparison)) { cat("\nComparison with the data files of the installed package:\n"); print(x$comparison, row.names = FALSE) }
   if (x$dry_run) cat("\nTo run: call asdeq_rebuild() again with dry_run = FALSE. Times are from the research run; your computer may differ.\n")
   invisible(x)
@@ -188,6 +234,24 @@ asdeq_pipeline_manifest <- function(pipeline_dir = asdeq_pipeline_dir()) {
   utils::read.csv(f, stringsAsFactors = FALSE, na.strings = character())
 }
 
+asdeq_cohorts_dir <- function() {
+  d <- system.file("cohorts", package = "ASDeq")
+  if (!nzchar(d)) stop("The cohorts folder is missing from the package.", call. = FALSE)
+  d
+}
+
+asdeq_cohorts_manifest <- function(cohorts_dir = asdeq_cohorts_dir()) {
+  f <- file.path(cohorts_dir, "cohorts_manifest.csv")
+  if (!file.exists(f)) stop("cohorts_manifest.csv is missing from ", cohorts_dir, call. = FALSE)
+  utils::read.csv(f, stringsAsFactors = FALSE, na.strings = character())
+}
+
+asdeq_cohort_script_state <- function(cman, cohorts_dir) {
+  st <- asdeq_script_state(data.frame(file = cman$file, stage = "cohorts", md5 = cman$md5, stringsAsFactors = FALSE), cohorts_dir)
+  st$file <- paste0("cohorts/", st$file)
+  st
+}
+
 asdeq_script_state <- function(man, pipeline_dir) {
   p <- file.path(pipeline_dir, man$file)
   now <- ifelse(file.exists(p), unname(as.character(tools::md5sum(p))), NA_character_)
@@ -195,19 +259,32 @@ asdeq_script_state <- function(man, pipeline_dir) {
              md5_ok = !is.na(now) & now == man$md5, stringsAsFactors = FALSE)
 }
 
-# input files of the stages, from the T-1 record (md5 of 27 files) plus the files that record does not list
-asdeq_pipeline_inputs <- function(pipeline_dir = asdeq_pipeline_dir()) {
+# input files of the stages, from the T-1 record (md5 of 27 files), the files that record does not list, and the inputs of the
+# cohorts stage (inst/cohorts/cohorts_inputs.csv: the raw files of the three cohorts and the stored results it compares with)
+asdeq_pipeline_inputs <- function(pipeline_dir = asdeq_pipeline_dir(), cohorts_dir = asdeq_cohorts_dir()) {
   rec <- utils::read.csv(file.path(pipeline_dir, "results", "logs", "01_input_md5.csv"), stringsAsFactors = FALSE)
   dev_only  <- c("codework/results/Velmeshev2023_dev_trends.rds", "data/raw/Velmeshev2023/meta.tsv")
   files_too <- c("codework/results/GSE64018_all_results.rds", "codework/results/GSE28521_replication_results.rds",
                  "codework/results/processed/GENCODE_v40_genes.rds")
   rec$needed_by <- ifelse(rec$file %in% dev_only, "development", "atlas,reference,labels")
   rec$needed_by[rec$file %in% files_too] <- "atlas,reference,labels,files"
-  rbind(rec[, c("file", "needed_by", "md5")], ASDEQ_EXTRA_INPUTS[, c("file", "needed_by", "md5")])
+  inp <- rbind(rec[, c("file", "needed_by", "md5")], ASDEQ_EXTRA_INPUTS[, c("file", "needed_by", "md5")])
+  coh <- utils::read.csv(file.path(cohorts_dir, "cohorts_inputs.csv"), stringsAsFactors = FALSE, na.strings = c("", "NA"))
+  for (i in seq_len(nrow(coh))) {
+    j <- match(coh$file[i], inp$file)
+    if (is.na(j)) {
+      inp <- rbind(inp, data.frame(file = coh$file[i], needed_by = "cohorts", md5 = coh$md5[i], stringsAsFactors = FALSE))
+    } else {
+      inp$needed_by[j] <- paste0("cohorts,", inp$needed_by[j])
+      if (is.na(inp$md5[j])) inp$md5[j] <- coh$md5[i]
+    }
+  }
+  rownames(inp) <- NULL
+  inp
 }
 
-asdeq_input_state <- function(pipeline_dir, stages, codework_dir, raw_dir, check_md5 = FALSE) {
-  inp <- asdeq_pipeline_inputs(pipeline_dir)
+asdeq_input_state <- function(pipeline_dir, stages, codework_dir, raw_dir, check_md5 = FALSE, cohorts_dir = asdeq_cohorts_dir()) {
+  inp <- asdeq_pipeline_inputs(pipeline_dir, cohorts_dir)
   use <- vapply(strsplit(inp$needed_by, ",", fixed = TRUE), function(s) any(s %in% stages), TRUE)
   inp <- inp[use, , drop = FALSE]
   inp$path <- ifelse(startsWith(inp$file, "codework/"), file.path(codework_dir, sub("^codework/", "", inp$file)),
@@ -249,20 +326,32 @@ asdeq_script_packages <- function(files) {
   sort(setdiff(unique(pk), base_pk))
 }
 
-asdeq_package_state <- function(man, pipeline_dir, stages) {
-  fl <- man$file[man$stage %in% stages & startsWith(man$file, "R/")]
-  pk <- asdeq_script_packages(file.path(pipeline_dir, fl))
+# with the cohorts stage selected, also the versions of the original run (inst/cohorts/package_versions.csv) and the installed ones
+asdeq_package_state <- function(man, pipeline_dir, stages, cohorts_dir = asdeq_cohorts_dir()) {
+  fl <- file.path(pipeline_dir, man$file[man$stage %in% stages & startsWith(man$file, "R/")])
+  if ("cohorts" %in% stages) {
+    cman <- asdeq_cohorts_manifest(cohorts_dir)
+    fl <- c(fl, file.path(cohorts_dir, cman$file[startsWith(cman$file, "R/")]))
+  }
+  pk <- asdeq_script_packages(fl)
   pk <- union(pk, c("data.table", "Matrix", "metafor"))       # needed by the files stage and by the scripts
-  data.frame(package = pk, installed = unname(nzchar(vapply(pk, function(p) system.file(package = p), ""))), stringsAsFactors = FALSE)
+  inst <- unname(nzchar(vapply(pk, function(p) system.file(package = p), "")))
+  out <- data.frame(package = pk, installed = inst, stringsAsFactors = FALSE)
+  if ("cohorts" %in% stages) {
+    rec <- utils::read.csv(file.path(cohorts_dir, "package_versions.csv"), stringsAsFactors = FALSE)
+    out$version_original_run <- rec$version[match(out$package, rec$package)]
+    out$version_installed <- vapply(seq_along(pk), function(i) if (inst[i]) as.character(utils::packageVersion(pk[i])) else NA_character_, "")
+  }
+  out
 }
 
-asdeq_plan_steps <- function(man, stages) {
+asdeq_plan_steps <- function(man, stages, cman = asdeq_cohorts_manifest()) {
   rows <- list()
   for (s in stages) {
     info <- ASDEQ_STAGE_INFO[ASDEQ_STAGE_INFO$stage == s, ]
-    run <- man[man$stage == s & man$role == "run", , drop = FALSE]
+    run <- if (s == "cohorts") cman[cman$role == "run", , drop = FALSE] else man[man$stage == s & man$role == "run", , drop = FALSE]
     run <- run[order(run$order), , drop = FALSE]
-    scr <- if (nrow(run)) run$file else "(package code)"
+    scr <- if (!nrow(run)) "(package code)" else if (s == "cohorts") paste0("cohorts/", run$file) else run$file
     rows[[length(rows) + 1L]] <- data.frame(stage = s, script = scr, what = info$what, time_in_research_run = info$time,
                                             stringsAsFactors = FALSE)
   }
@@ -292,6 +381,88 @@ asdeq_prepare_work_dir <- function(work_dir, pipeline_dir, man, source_dir, code
   file.copy(file.path(pipeline_dir, "results", "logs", "01_input_md5.csv"),
             file.path(work_dir, "results", "logs", "01_input_md5.csv"), overwrite = TRUE)
   asdeq_write_settings(file.path(pipeline_dir, "settings.R"), file.path(work_dir, "settings.R"), source_dir, codework_dir, raw_dir)
+}
+
+# the settings.R of the original analysis with its DATA_DIR line replaced (all other lines unchanged); DATA_DIR is the
+# folder that holds raw/
+asdeq_write_cohort_settings <- function(template, dest, raw_dir) {
+  x <- readLines(template, warn = FALSE)
+  i <- grep("^DATA_DIR\\s*<-", x)
+  if (length(i) != 1L) stop("settings.R of the cohorts stage does not have exactly one line for DATA_DIR.", call. = FALSE)
+  x[i] <- sprintf("DATA_DIR <- %s   # set by asdeq_rebuild(): the folder that holds raw/",
+                  deparse(dirname(normalizePath(raw_dir, winslash = "/", mustWork = FALSE))))
+  writeLines(x, dest)
+  invisible(dest)
+}
+
+asdeq_prepare_cohorts_dir <- function(cdir, cohorts_dir, cman, raw_dir) {
+  dir.create(file.path(cdir, "R"), recursive = TRUE, showWarnings = FALSE)
+  dir.create(file.path(cdir, "results", "logs"), recursive = TRUE, showWarnings = FALSE)
+  for (f in cman$file[startsWith(cman$file, "R/")])
+    file.copy(file.path(cohorts_dir, f), file.path(cdir, f), overwrite = TRUE)
+  asdeq_write_cohort_settings(file.path(cohorts_dir, "settings.R"), file.path(cdir, "settings.R"), raw_dir)
+}
+
+# the "cohorts" stage: copies the original per-cohort scripts into work_dir/cohorts, runs them there in number order (each in its
+# own R process, writing to work_dir/cohorts/results), then compares them with the stored per-cohort results; stops when a part
+# that the later stages read differs. The check table goes to results_dir/cohorts/cohorts_check.csv.
+asdeq_run_cohorts <- function(work_dir, results_dir, cohorts_dir, cman, codework_dir, raw_dir, spec = ASDEQ_COHORT_COMPARE,
+                              say = function(...) invisible(NULL)) {
+  cdir <- file.path(work_dir, "cohorts")
+  asdeq_prepare_cohorts_dir(cdir, cohorts_dir, cman, raw_dir)
+  run <- cman[cman$role == "run", , drop = FALSE]
+  run <- run[order(run$order), , drop = FALSE]
+  for (i in seq_len(nrow(run))) {
+    say("  running ", run$file[i], " of the original analysis")
+    status <- asdeq_run_script(cdir, run$file[i], "")
+    if (!identical(status, 0L))
+      stop("The script ", run$file[i], " of the cohorts stage stopped (exit status ", status, "). See the logs in ",
+           file.path(cdir, "results", "logs"), " and the console_errors_ file there.", call. = FALSE)
+  }
+  say("  comparing the rerun per-cohort results with the stored ones ...")
+  chk <- asdeq_compare_cohorts(file.path(cdir, "results"), file.path(codework_dir, "results"), spec)
+  f <- file.path(results_dir, "cohorts", "cohorts_check.csv")
+  dir.create(dirname(f), recursive = TRUE, showWarnings = FALSE)
+  utils::write.csv(chk, f, row.names = FALSE)
+  bad <- chk[chk$used & !chk$same, , drop = FALSE]
+  if (nrow(bad))
+    stop("The rerun per-cohort results differ from the stored ones in: ", paste0(bad$file, " ", bad$element, collapse = ", "),
+         ". See ", f, ".", call. = FALSE)
+  say("  all ", sum(chk$used), " parts that the later stages read are equal to the stored per-cohort results")
+  chk
+}
+
+# compares the rerun per-cohort results (new_dir) with the stored ones (record_dir), part by part (each element of a list,
+# or the whole object); "used" marks the parts that the later stages read (spec)
+asdeq_compare_cohorts <- function(new_dir, record_dir, spec = ASDEQ_COHORT_COMPARE, tolerance = 1e-8) {
+  rows <- list()
+  add <- function(...) rows[[length(rows) + 1L]] <<- data.frame(..., stringsAsFactors = FALSE)
+  for (f in names(spec)) {
+    pn <- file.path(new_dir, f); po <- file.path(record_dir, f)
+    if (!file.exists(pn) || !file.exists(po)) {
+      add(file = f, element = "(file)", used = TRUE, same = FALSE,
+          result = if (!file.exists(pn)) "MISSING in the rerun" else "MISSING in the stored results", md5_same = NA)
+      next
+    }
+    md5_same <- identical(unname(as.character(tools::md5sum(pn))), unname(as.character(tools::md5sum(po))))
+    a <- readRDS(pn); b <- readRDS(po)
+    used <- spec[[f]]
+    parts <- if (identical(used, "")) "" else union(used, union(names(b), names(a)))
+    for (el in parts) {
+      r <- if (nzchar(el)) asdeq_same_object(a[[el]], b[[el]], tolerance) else asdeq_same_object(a, b, tolerance)
+      add(file = f, element = if (nzchar(el)) el else "(whole object)", used = identical(used, "") || el %in% used,
+          same = r != "DIFFERENT", result = r, md5_same = md5_same)
+    }
+    rm(a, b); invisible(gc())
+  }
+  do.call(rbind, rows)
+}
+
+asdeq_same_object <- function(x, y, tolerance = 1e-8) {
+  if (is.null(x) || is.null(y)) return(if (is.null(x) && is.null(y)) "identical" else "DIFFERENT")
+  if (identical(x, y)) return("identical")
+  ae <- tryCatch(all.equal(x, y, tolerance = tolerance), error = function(e) conditionMessage(e))
+  if (isTRUE(ae)) sprintf("equal (tolerance %g)", tolerance) else "DIFFERENT"
 }
 
 # the lines of the small runner file; with `until`, only the top-level expressions above the first line that contains it

@@ -1,0 +1,56 @@
+Section: 10_check_rebuild_files | started 2026-12-07 11:02 | R version 4.6.0 (2026-04-24 ucrt) 
+
+---- 1. dry run of the files stage ----
+ASDeq rebuild plan (dry run: nothing was run or written)
+  source folder      : D:/Academia/AK_MSc_Project/Ak/G6PD_ASDcortex_transcriptomic_reanalysis 
+  work folder        : D:/Academia/Anishkiran_Balasundar/ASDeq/rebuild_check 
+  package files go to: D:/Academia/Anishkiran_Balasundar/ASDeq/rebuild_check/package_files 
+
+ order stage         script
+     1 files (package code)
+                                                                                                                                    what
+ the package data files: pooled bulk cortex table with the array-scale check, expression deciles, shuffle files, manifest (package code)
+ time_in_research_run
+           2 to 5 min
+
+Pipeline scripts matching their md5 list: 11 of 11
+Input files found: 3 of 3
+Earlier results found: 5 of 5
+R packages installed: 4 of 4
+
+No problems found.
+
+To run: call asdeq_rebuild() again with dry_run = FALSE. Times are from the research run; your computer may differ.
+
+---- 2. real run of the files stage ----
+done in 1.0 min
+
+                                file    bytes                              md5
+                        asdeq_L1.rds  7339812 5fcd6c5aa7f58e425bd6603a30d9fdb2
+              asdeq_expr_deciles.rds   191902 0b8028ed7c07c35ba387493fb9e81199
+         asdeq_shuffles_GSE64018.rds 68772241 6352fc5ffbaf350cf9bb70a206fbd5c6
+       asdeq_shuffles_GSE28521_B.rds 20381660 764e60e5f5a403d5e3259b32a430c305
+ asdeq_shuffles_Velmeshev_tissue.rds 68462690 68b63b93c4903ecf98e5aed1f11013db
+                release_manifest.csv      360 c0508c7b6fce46b411da1bdce063486a
+
+Comparison with the data files of the package:
+                                                item same_as_installed
+                                        table cohort              TRUE
+                                        table pooled              TRUE
+                                           table loo              TRUE
+                                            table re              TRUE
+                                         table genes              TRUE
+                                     table universes              TRUE
+                                      table platform              TRUE
+                                  expression deciles              TRUE
+         shuffle file GSE64018 (md5 in the manifest)              TRUE
+       shuffle file GSE28521_B (md5 in the manifest)              TRUE
+ shuffle file Velmeshev_tissue (md5 in the manifest)              TRUE
+
+---- 3. shuffle files against the release_assets manifest ----
+md5 of the rebuilt shuffle files equal to release_assets/release_manifest.csv: TRUE 
+md5 of the rebuilt L1 file: 5fcd6c5aa7f58e425bd6603a30d9fdb2 (not expected equal to the shipped file: the build time is stored inside)
+
+ALL EQUAL: TRUE 
+
+# ---- END OF SECTION 1 ----

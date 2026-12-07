@@ -1,0 +1,15 @@
+Section: 06_check_gene_ids | 2026-10-27 15:37 
+
+gene table rows: 61498 | unique ensembl: 61498 | with a dot (version): 0 
+gene table ID shapes (first 3): ENSG00000223972, ENSG00000227232, ENSG00000278267 
+
+pooled  unique IDs  28002 | with a dot     0 | not in gene table  1146
+   shapes of missing IDs (first 5): ENSG00000005955, ENSG00000006114, ENSG00000017373, ENSG00000017621, ENSG00000034063 
+   missing after removing a version suffix: 1146 
+cohort  unique IDs  28002 | with a dot     0 | not in gene table  1146
+   shapes of missing IDs (first 5): ENSG00000005955, ENSG00000006114, ENSG00000017373, ENSG00000017621, ENSG00000034063 
+   missing after removing a version suffix: 1146 
+loo     unique IDs   6302 | with a dot     0 | not in gene table     0
+re      unique IDs   6302 | with a dot     0 | not in gene table     0
+
+# ---- END OF SECTION 1 ----

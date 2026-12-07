@@ -1,0 +1,25 @@
+Section: 08_build_assets | 2026-10-27 15:56 
+
+==== 1. Shuffle files (tier 3), exact doubles, one file per cohort ====
+source: D:/Academia/Anishkiran_Balasundar/ASDeq/research_record/results/validation/SET_ref_matrices.rds | md5 fdfd396ecbe66197aa4ce96778491f91 
+  GSE64018          genes  22599 | runs 200 | 68.8 MB | md5 6352fc5ffbaf350cf9bb70a206fbd5c6 | read back identical: TRUE
+  GSE28521_B        genes   6688 | runs 200 | 20.4 MB | md5 764e60e5f5a403d5e3259b32a430c305 | read back identical: TRUE
+  Velmeshev_tissue  genes  22460 | runs 200 | 68.5 MB | md5 68b63b93c4903ecf98e5aed1f11013db | read back identical: TRUE
+manifest written to release_assets and inst/extdata (url column empty until the private release exists)
+
+==== 2. Expression deciles for check (ii) ====
+  GSE64018          testable genes  22599 | deciles 10 | genes per decile 2259 to 2260
+  GSE28521_B        testable genes   6688 | deciles 10 | genes per decile 668 to 669
+  Velmeshev_tissue  testable genes  22460 | deciles 10 | genes per decile 2246 to 2246
+  saved inst/extdata/asdeq_expr_deciles.rds (0.19 MB)
+
+==== 3. Fixtures for the oxidative phosphorylation reproduction (positive control, A10.11; failed gate S2, A11) ====
+  Hallmark set genes: 201 (research: 201) | msigdbr 26.1.1 
+  fixture copied: SET_control_results.csv 
+  fixture copied: SET_control_loo.csv 
+  fixture copied: SET_control_re.csv 
+  fixture copied: SET_control_matched.csv 
+
+Total time: 0.1 min
+
+# ---- END OF SECTION 1 ----

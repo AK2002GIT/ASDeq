@@ -1,0 +1,18 @@
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rcheck/
+*.tar.gz
+# summed counts, shuffles and raw files must never be committed
+dev_group_sums.rds
+dev_checkpoint.rds
+SET_ref_matrices.rds
+*.h5ad
+ASDeq_rebuild/
+rebuild_check/
+asdeq_shuffles_*.rds
+# Windows and macOS system files
+Thumbs.db
+desktop.ini
+.DS_Store

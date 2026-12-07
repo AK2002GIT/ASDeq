@@ -1,0 +1,41 @@
+Section: 01_skeleton | started 2026-10-27 10:24 | R version 4.6.0 (2026-04-24 ucrt) 
+
+folder (outside git): research_record 
+folder (outside git): release_assets 
+written: DESCRIPTION 
+written: LICENSE 
+written: LICENSE.md 
+written: NAMESPACE 
+written: R/ASDeq-package.R 
+written: tests/testthat.R 
+written: tests/testthat/.gitkeep 
+written: inst/extdata/.gitkeep 
+written: inst/pipeline/.gitkeep 
+written: site/.gitkeep 
+written: .gitignore 
+written: .gitattributes 
+written: .Rbuildignore 
+written: ASDeq.Rproj 
+written: README.md 
+written: dev/NOTES.md 
+
+---- check: DESCRIPTION read back ----
+                                                     Package                                                        Title 
+                                                     "ASDeq" "Equivalence Labels and Detection Limits in Autistic Cortex" 
+                                                     Version                                                      License 
+                                                "0.0.0.9000"                                         "MIT + file LICENSE" 
+                                                     Imports 
+          "data.table, Matrix, metafor, stats, tools, utils" 
+[1] "Anishkiran Balasundar <anishkiran2002@gmail.com> [aut, cre]"
+
+---- files in the package folder ----
+ [1] ".gitattributes"               ".gitignore"                   ".Rbuildignore"                "ASDeq.Rproj"                 
+ [5] "DESCRIPTION"                  "dev/logs/01_skeleton_log.txt" "dev/NOTES.md"                 "inst/extdata/.gitkeep"       
+ [9] "inst/pipeline/.gitkeep"       "LICENSE"                      "LICENSE.md"                   "NAMESPACE"                   
+[13] "R/ASDeq-package.R"            "README.md"                    "site/.gitkeep"                "tests/testthat.R"            
+[17] "tests/testthat/.gitkeep"     
+
+---- folders in ASDeq ----
+[1] "ASDeq"           "ASDeq_pkg"       "release_assets"  "research_record"
+
+# ---- END OF SECTION 1 ----

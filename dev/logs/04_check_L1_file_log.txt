@@ -1,0 +1,52 @@
+Section: 04_check_L1_file | started 2026-10-27 14:55 | R version 4.6.0 (2026-04-24 ucrt) 
+
+file: inst/extdata/asdeq_L1.rds | size 5.51 MB | md5 35ba6929c925e4b3319db1ed4a53b395 
+
+---- 1. saved file against the sources ----
+  cohort table                       SAME
+  pooled table                       SAME
+  leave-one-out table                SAME
+  random-effects table               SAME
+  gene table (4 columns)             SAME
+  universes (3 L1 datasets)          SAME
+  platform record                    SAME
+
+---- 2. tie-out with claude/log/T-3b.md, section 3 ----
+  GSE64018 Changed (screening)                         got  1402 | log  1402 | MATCH
+  GSE28521_B Changed (screening)                       got     0 | log     0 | MATCH
+  Velmeshev tissue Changed (screening)                 got     0 | log     0 | MATCH
+  pooled (k >= 2) Changed (screening)                  got     3 | log     3 | MATCH
+  pooled (k >= 2): old BH Changed, now Inconclusive    got   613 | log   613 | MATCH
+  pooled (k >= 2): old BH Changed, now Equivalent      got     2 | log     2 | MATCH
+  pooled (k >= 2): old BH Changed in total             got   618 | log   618 | MATCH
+  pooled (k >= 2): other rows whose label changed      got     0 | log     0 | MATCH
+
+  pooled (k >= 2), old label -> new label (counts):
+            old          new     N
+         <char>       <char> <int>
+1:      Changed      Changed     3
+2:      Changed   Equivalent     2
+3:      Changed Inconclusive   613
+4:   Equivalent   Equivalent  5844
+5: Inconclusive Inconclusive 10981
+
+---- 3. empty or missing label fields ----
+  cohort_single  NA: 0 | empty text: 0
+  cohort_atlas   NA: 0 | empty text: 0
+  pooled_single  NA: 0 | empty text: 0
+  pooled_atlas   NA: 0 | empty text: 0
+  loo_single     NA: 0 | empty text: 0
+  re_single      NA: 1 | empty text: 0
+
+  random-effects rows with an NA label: 1 
+  columns that are NA in those rows (names only): b_re, se_re, lo_re, hi_re, p_re, tau2, q_re, label_single 
+  k of those genes in the pooled table: 3 
+  their cohort rows (count of cohorts present): 3 
+
+---- 4. meta ----
+  data_version: L1-1 | built_on: 2026-10-27 14:40 
+  note: Derived statistics only. Cohort and pooled labels follow the shuffle-calibrated rule of Amendment 8; leave-one-out and random-effects labels are as built in T-2 (BH) and carry the A8.3 note. 
+
+SUMMARY: file equals sources: TRUE | tie-out with T-3b: TRUE 
+
+# ---- END OF SECTION 1 ----

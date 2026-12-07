@@ -1,0 +1,82 @@
+Section: 03_make_L1_tables | started 2026-10-27 14:40 | R version 4.6.0 (2026-04-24 ucrt) 
+
+md5 results/atlas/atlas_L1_labels_A8.rds: same as the verified list
+md5 results/atlas/atlas_core.rds: same as the verified list
+
+cohort table:
+dropped columns: changed_BH, label_single_BH, label_atlas_BH 
+pooled table:
+dropped columns: label_single_BH, label_atlas_BH, changed_BH 
+
+---- checks ----
+rows: cohort 51747 | pooled 28002 | loo 18906 | re 6302 | genes 61498 
+cohort table, rows per cohort:
+
+      GSE28521_B         GSE64018 Velmeshev_tissue 
+            6688            22599            22460 
+
+cohort labels (single-gene reading):
+             cohort label_single     N
+             <char>       <char> <int>
+1:       GSE28521_B Inconclusive  5312
+2:       GSE28521_B   Equivalent  1376
+3:         GSE64018 Inconclusive 20399
+4:         GSE64018      Changed  1402
+5:         GSE64018   Equivalent   798
+6: Velmeshev_tissue Inconclusive 20645
+7: Velmeshev_tissue   Equivalent  1815
+
+cohort labels (atlas-wide reading):
+             cohort  label_atlas     N
+             <char>       <char> <int>
+1:       GSE28521_B Inconclusive  6688
+2:         GSE64018 Inconclusive 21197
+3:         GSE64018      Changed  1402
+4: Velmeshev_tissue Inconclusive 22452
+5: Velmeshev_tissue   Equivalent     8
+
+pooled labels (single-gene reading):
+   label_single     N
+         <char> <int>
+1: Inconclusive 21785
+2:   Equivalent  5922
+3:      Changed   295
+
+pooled labels (atlas-wide reading):
+    label_atlas     N
+         <char> <int>
+1: Inconclusive 24965
+2:   Equivalent  2742
+3:      Changed   295
+
+leave-one-out labels by omitted cohort:
+            omitted label_single     N
+             <char>       <char> <int>
+1:       GSE28521_B Inconclusive  4060
+2:       GSE28521_B   Equivalent  2139
+3:       GSE28521_B      Changed   103
+4:         GSE64018 Inconclusive  3397
+5:         GSE64018   Equivalent  2895
+6:         GSE64018      Changed    10
+7: Velmeshev_tissue Inconclusive  2807
+8: Velmeshev_tissue   Equivalent  2023
+9: Velmeshev_tissue      Changed  1472
+
+random-effects labels:
+   label_single     N
+         <char> <int>
+1: Inconclusive  5204
+2:   Equivalent  1096
+3:      Changed     1
+4:         <NA>     1
+
+all loo and re genes are in the pooled table: TRUE and TRUE 
+universe sizes: GSE64018 = 63152 | GSE28521 = 6688 | Velmeshev_tissue = 65217 
+platform fields: slope, n_sig64, n_matched, n_agree, binom_p, flag, rule, n_probes, n_symbols, n_symbols_not_matched, n_symbols_sharing_ensembl, n_genes_kept 
+forbidden column names found: none 
+
+saved: inst/extdata/asdeq_L1.rds | size 5.51 MB | md5 35ba6929c925e4b3319db1ed4a53b395 
+read back identical to the object in memory: FALSE 
+elements: cohort, pooled, loo, re, genes, universes, platform, meta 
+
+# ---- END OF SECTION 1 ----

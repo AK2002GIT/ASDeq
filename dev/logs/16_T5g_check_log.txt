@@ -1,0 +1,7 @@
+16_T5g_check | 2026-12-07 11:05 | R version 4.6.0 (2026-04-24 ucrt)
+14 page data written: // ASDeq one-gene page data, data version 2. Derived statistics only. Made by dev/14_build_site.R.
+05 TOTAL: 520 expectations | failed 0 | errors 0 | warnings 0 | skipped 0
+10 files stage: equal to the package files
+11 R CMD check 0 errors, 0 warnings, 0 notes | coverage 89.3%
+BATCH T-5g DONE in 4 min
+status: finished

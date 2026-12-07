@@ -1,0 +1,18 @@
+Package: ASDeq
+Type: Package
+Title: Equivalence Labels and Detection Limits in Autistic Cortex
+Version: 1.0.0
+Authors@R: person("Anishkiran", "Balasundar", email = "anishkiran2002@gmail.com", role = c("aut", "cre"))
+Description: Looks up a gene or a gene set in an atlas of case-control
+    expression differences in autistic human cortex. Each result is labelled
+    Changed (screening), Equivalent or Inconclusive, and the smallest change
+    that the data can rule out is reported. The atlas holds derived
+    statistics only.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports: data.table, Matrix, metafor, stats, tools, utils
+Suggests: covr, DESeq2, limma, readxl, testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.1

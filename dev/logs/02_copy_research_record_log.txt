@@ -1,0 +1,6 @@
+copy started 2026-10-27T04:55:13Z
+copy finished (restartable rounds, shell copy) 2026-10-27T05:08:24Z
+files copied: 795 of 795 (original without .Rproj.user); total 3409 MB
+md5 of every original file equals its copy: 795 of 795, mismatches 0
+md5 list: ../research_record_MANIFEST_md5.txt
+excluded on purpose: .Rproj.user (RStudio session state)

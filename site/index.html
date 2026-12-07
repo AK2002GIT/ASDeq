@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASDeq: what autistic-cortex expression data can rule out</title>
+<meta name="description" content="ASDeq one-gene lookup: equivalence labels and the smallest excludable change in pooled bulk autistic cortex.">
+<style>
+  :root {
+    --ink: #1d2327; --muted: #5b6770; --line: #d9dee2; --bg: #f7f8f6; --card: #ffffff; --accent: #2f5d62;
+    --eq: #1f7a5a; --eq-bg: #e3f2ea; --inc: #6b6f73; --inc-bg: #eceeef; --chg: #9a5b00; --chg-bg: #fbefd9;
+    --nt: #8a8f94; --nt-bg: #f3f4f5; --band: #e7f1ec;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; color: var(--ink); background: var(--bg); }
+  header { background: var(--accent); color: #fff; padding: 22px 0 20px; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: .5px; }
+  header p { margin: 4px 0 0; opacity: .9; }
+  .badge { display: inline-block; margin-left: 10px; font-size: 12px; padding: 2px 8px; border: 1px solid rgba(255,255,255,.6); border-radius: 10px; vertical-align: middle; font-weight: 400; }
+  main { padding: 18px 0 40px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; margin-bottom: 16px; }
+  .controls { display: grid; grid-template-columns: 1fr auto; gap: 14px 22px; align-items: end; }
+  label.f, span.f { display: block; font-size: 13px; color: var(--muted); margin-bottom: 4px; }
+  .search { position: relative; }
+  input[type=text], input[type=number] { font: inherit; padding: 8px 10px; border: 1px solid #b9c1c7; border-radius: 6px; width: 100%; }
+  input[type=number] { width: 90px; }
+  #sugg { position: absolute; z-index: 5; left: 0; right: 0; top: 100%; margin: 2px 0 0; padding: 0; list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 4px 14px rgba(0,0,0,.08); display: none; }
+  #sugg li { padding: 6px 10px; cursor: pointer; }
+  #sugg li.on, #sugg li:hover { background: var(--band); }
+  .bound { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .bound label { display: flex; gap: 6px; align-items: center; }
+  button { font: inherit; padding: 8px 18px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  .msg { color: var(--muted); }
+  .err { color: #a3261b; }
+  .gene-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+  .gene-head h2 { margin: 0; font-size: 22px; }
+  .gene-head .id { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .tile { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+  .tile .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+  .tile .v { font-size: 18px; margin-top: 4px; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 11px; font-size: 13px; white-space: nowrap; }
+  .pill.Equivalent { background: var(--eq-bg); color: var(--eq); }
+  .pill.Inconclusive { background: var(--inc-bg); color: var(--inc); }
+  .pill.Changed { background: var(--chg-bg); color: var(--chg); }
+  .pill.NT { background: var(--nt-bg); color: var(--nt); }
+  .tile .v .pill { font-size: 16px; padding: 2px 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+  td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  h3 { margin: 4px 0 10px; font-size: 16px; }
+  .sub { color: var(--muted); font-size: 13px; margin: -6px 0 10px; }
+  .notes p { margin: 0 0 8px; font-size: 13.5px; }
+  .notes b { font-family: ui-monospace, Consolas, monospace; font-weight: 600; color: var(--accent); }
+  svg text { font: 12px -apple-system, "Segoe UI", Roboto, Arial, sans-serif; fill: var(--ink); }
+  .scroll { overflow-x: auto; }
+  details summary { cursor: pointer; font-weight: 600; }
+  footer { color: var(--muted); font-size: 13px; }
+  @media (max-width: 720px) { .controls { grid-template-columns: 1fr; } .summary { grid-template-columns: 1fr; } }
+  .print-only { display: none; }
+  @media print {
+    @page { size: A4; margin: 12mm 11mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; font-size: 10pt; }
+    .wrap { max-width: none; padding: 0; }
+    header { padding: 8px 10px; border-radius: 6px; }
+    header h1 { font-size: 17pt; }
+    main { padding: 10px 0 0; }
+    #ctl, #sugg, .no-print { display: none !important; }
+    .print-only { display: block; }
+    .card { padding: 9px 11px; margin-bottom: 9px; border-color: #c4cbd0; }
+    .scroll { overflow: visible; }
+    table { font-size: 8pt; }
+    th, td { padding: 3px 4px; }
+    th { font-size: 7.5pt; }
+    td.num { white-space: normal; }
+    tr, svg, .summary, .tile, #howcard, .keep, .notes p { break-inside: avoid; }
+    h3 { break-after: avoid; }
+    .pill { font-size: 7.5pt; padding: 0 5px; border: 1px solid currentColor; }
+    .tile .v .pill { font-size: 10pt; padding: 1px 9px; }
+    .tile .v { font-size: 12pt; }
+    .notes p, .sub, footer { font-size: 8.5pt; }
+    details summary { list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+  }
+</style>
+<style>/* Design version 1 (T-5f, 16 Nov 2026): turmeric and indigo. Fonts: Bricolage Grotesque and Source Sans 3 (SIL OFL 1.1, see fonts/). Plot colours are set here over the colours written in the script below. */
+@font-face{font-family:"Bricolage";src:url("fonts/bricolage-grotesque-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Bricolage";src:url("fonts/bricolage-grotesque-latin-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"SourceSans";src:url("fonts/source-sans-3-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"SourceSans";src:url("fonts/source-sans-3-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+
+:root{--ink:#221e18;--muted:#5d574e;--line:#e4e1da;--bg:#f6f6f3;--card:#fff;--tur:#e2a118;--tur-deep:#8a5c00;--tur-pale:#fbefcd;--ind:#2b3a75;--accent:#2b3a75;--band:#fbefcd;
+--eq:#1d7353;--eq-bg:#e1f1e8;--chg:#7e2c5c;--chg-bg:#f6e3ee;--body:"SourceSans",system-ui,sans-serif;--head:"Bricolage",system-ui,sans-serif}
+body{font-family:var(--body);font-size:16px}
+header{background:var(--tur);color:var(--ink);padding:44px 0 50px;position:relative;overflow:hidden;
+ background-image:repeating-linear-gradient(90deg,rgba(34,30,24,.35) 0 1px,transparent 1px 24px);background-size:100% 9px;background-repeat:no-repeat;background-position:bottom}
+header .wrap{position:relative;z-index:1}
+header h1{font-family:var(--head);font-weight:700;font-size:52px;letter-spacing:-1px;line-height:1}
+header p{font-size:18px;margin-top:12px;opacity:1;max-width:32em;color:#3a3226}
+.badge{border-color:rgba(34,30,24,.45);color:var(--ink);letter-spacing:0;font-family:var(--body)}
+.hero{position:absolute;right:max(10px,calc(50% - 540px));top:10px;height:calc(100% - 34px);z-index:0}
+.hero .hb{fill:rgba(255,255,255,.38)} .hero .he{stroke:rgba(34,30,24,.55);stroke-width:1.2} .hero .hz{stroke:rgba(34,30,24,.45);stroke-dasharray:2 4}
+.hero .hi{stroke:var(--ink);stroke-width:2.5} .hero .thin{stroke-width:1.5;opacity:.55} .hero .bold{stroke-width:4} .hero .hd{fill:var(--ink)}
+.hero text{font:13px var(--body);fill:var(--ink)}
+.card{border-radius:6px;border:1px solid var(--line)}
+#ctl{margin-top:-22px;position:relative;z-index:2;box-shadow:0 8px 24px rgba(34,30,24,.10)}
+button{background:var(--ind);border-radius:6px;font-weight:600}
+#sugg li.on,#sugg li:hover{background:var(--tur-pale)}
+.gene-head h2,h3,details summary{font-family:var(--head);font-weight:600}
+.gene-head h2{font-size:34px;letter-spacing:-.5px}
+h3{display:flex;align-items:center;gap:8px} h3::before{content:"";width:10px;height:10px;background:var(--tur);border-radius:2px;flex:none}
+.tile{border:1px solid var(--line);border-top:5px solid #c9ccd0;border-radius:6px}
+.tile:has(.pill.Equivalent){border-top-color:var(--eq)} .tile:has(.pill.Changed){border-top-color:var(--chg)}
+.tile:nth-child(3){border-top-color:var(--tur)}
+.tile .k{text-transform:none;letter-spacing:0;font-size:13.5px}
+.tile .v{font-family:var(--head);font-size:22px}
+.notes b{color:var(--tur-deep)}
+.legend .lg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.legend .li p{margin:6px 0 0;font-size:14px;color:var(--muted)}
+.mini{width:170px;display:block;margin-bottom:6px}
+.mini .mb{fill:var(--tur-pale)} .mini .mz{stroke:#9a958c;stroke-dasharray:2 3}
+.mini .mi{stroke-width:2.5} .mini .e{stroke:var(--eq);fill:var(--eq)} .mini .i{stroke:#6b6f73;fill:#6b6f73} .mini .c{stroke:var(--chg);fill:var(--chg)}
+.mini text{font:11px var(--body);fill:var(--muted)}
+svg rect[fill="#e7f1ec"]{fill:var(--tur-pale)}
+svg line[stroke="#2f5d62"]{stroke:var(--ind)} svg circle[fill="#2f5d62"]{fill:var(--ind)} svg circle[stroke="#2f5d62"]{stroke:var(--ind)}
+svg line[stroke="#1d2327"]{stroke:var(--ink)} svg rect[fill="#1d2327"]{fill:var(--ink)}
+svg text{font-family:var(--body)}
+:focus-visible{outline:2px solid var(--ind);outline-offset:2px}
+@media (max-width:720px){header h1{font-size:40px}.hero{display:none}.legend .lg{grid-template-columns:1fr}}
+@media print{header{background:#fff;background-image:none;border-bottom:4px solid var(--tur);padding:8px 10px}.hero{display:none}#ctl{margin-top:0}header h1{font-size:20pt}h3::before{width:7px;height:7px}}
+</style>
+</head>
+<body>
+<header><svg class="hero" viewBox="0 0 460 190" aria-hidden="true">
+<rect x="160" y="0" width="140" height="160" class="hb"/>
+<line x1="160" x2="160" y1="0" y2="160" class="he"/><line x1="300" x2="300" y1="0" y2="160" class="he"/>
+<line x1="230" x2="230" y1="0" y2="160" class="hz"/>
+<line x1="40" x2="420" y1="34" y2="34" class="hi thin"/><circle cx="250" cy="34" r="4.5" class="hd"/>
+<line x1="120" x2="330" y1="68" y2="68" class="hi"/><circle cx="215" cy="68" r="5" class="hd"/>
+<line x1="186" x2="268" y1="102" y2="102" class="hi"/><circle cx="224" cy="102" r="5" class="hd"/>
+<line x1="196" x2="262" y1="136" y2="136" class="hi bold"/><rect x="221" y="129" width="14" height="14" transform="rotate(45 228 136)" class="hd"/>
+<text x="160" y="180" text-anchor="middle">−0.263</text><text x="230" y="180" text-anchor="middle">0</text><text x="300" y="180" text-anchor="middle">+0.263</text>
+</svg><div class="wrap">
+  <h1>ASDeq <span class="badge">working name, development version</span></h1>
+  <p>What autistic-cortex expression data can rule out, one gene at a time</p>
+</div></header>
+<main class="wrap">
+  <section class="card" id="ctl">
+    <div class="controls">
+      <div class="search">
+        <label class="f" for="q">Gene: one symbol (GENCODE v40) or one Ensembl gene ID</label>
+        <input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="for example G6PD or ENSG00000160211" disabled>
+        <ul id="sugg" role="listbox"></ul>
+      </div>
+      <button id="go" disabled>Look up</button>
+      <div class="bound">
+        <span class="f" style="margin:0">Equivalence bound:</span>
+        <label><input type="radio" name="bd" value="def" checked> default, &plusmn;0.263 log2 (about 1.2-fold)</label>
+        <label><input type="radio" name="bd" value="own"> my bound <input id="fold" type="number" min="1.01" step="0.05" value="1.5"> -fold</label>
+      </div>
+    </div>
+    <p id="status" class="msg">Loading the atlas data ...</p>
+  </section>
+  <div id="out"></div>
+  <section class="card legend no-print" id="legend"><h3>Three readings a gene can get</h3><div class="lg"><div class="li"><svg viewBox="62 0 150 56" class="mini" aria-hidden="true"><rect x="75" y="4" width="70" height="38" class="mb"/><line x1="110" x2="110" y1="4" y2="42" class="mz"/><line x1="88" x2="134" y1="23" y2="23" class="mi e"/><circle cx="108" cy="23" r="4.5" class="md e"/><text x="75" y="53" text-anchor="middle">−b</text><text x="110" y="53" text-anchor="middle">0</text><text x="145" y="53" text-anchor="middle">+b</text></svg><span class="pill Equivalent">Equivalent</span><p>The whole 90% interval sits inside the bound, and the gene is not Changed (screening). A change larger than the bound is ruled out.</p></div><div class="li"><svg viewBox="62 0 150 56" class="mini" aria-hidden="true"><rect x="75" y="4" width="70" height="38" class="mb"/><line x1="110" x2="110" y1="4" y2="42" class="mz"/><line x1="92" x2="178" y1="23" y2="23" class="mi i"/><circle cx="128" cy="23" r="4.5" class="md i"/><text x="75" y="53" text-anchor="middle">−b</text><text x="110" y="53" text-anchor="middle">0</text><text x="145" y="53" text-anchor="middle">+b</text></svg><span class="pill Inconclusive">Inconclusive</span><p>The interval reaches past the bound. The data cannot rule out a change of that size.</p></div><div class="li"><svg viewBox="62 0 150 56" class="mini" aria-hidden="true"><rect x="75" y="4" width="70" height="38" class="mb"/><line x1="110" x2="110" y1="4" y2="42" class="mz"/><line x1="150" x2="200" y1="23" y2="23" class="mi c"/><circle cx="175" cy="23" r="4.5" class="md c"/><text x="75" y="53" text-anchor="middle">−b</text><text x="110" y="53" text-anchor="middle">0</text><text x="145" y="53" text-anchor="middle">+b</text></svg><span class="pill Changed">Changed (screening)</span><p>A stored screening flag. It is not validated; read note [G1] before using it.</p></div></div><p class="sub" style="margin:10px 0 0">Shaded: the equivalence bound b (default &plusmn;0.263 log2, about 1.2-fold). The line is the 90% confidence interval of the log2 fold change.</p></section>
+  <section class="card" id="howcard">
+    <details>
+      <summary>How to read the result</summary>
+      <div class="notes" id="howto"></div>
+    </details>
+  </section>
+  <footer>
+    <p>ASDeq looks up one gene in the pooled bulk cortex atlas: three bulk autistic-cortex cohorts (GSE64018, GSE28521 model B and
+    Velmeshev 2019 at tissue level) and their fixed-effect pool. The page holds derived statistics only and runs in your
+    browser; nothing you type is sent anywhere. Gene sets and the full tables are in the R package.</p>
+    <p id="ver"></p>
+    <p>Please cite: Balasundar A (2026) [ASDeq citation]. Code: MIT licence. Data: see the data licence note of the repository.</p>
+  </footer>
+</main>
+<script src="asdeq_data.js"></script>
+<script src="asdeq_core.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.ASDEQ_DATA, A, $ = function (id) { return document.getElementById(id); };
+  var LAB = { Changed: "Changed (screening)", Equivalent: "Equivalent", Inconclusive: "Inconclusive", "Not testable": "Not testable" };
+  var NAMES = { GSE64018: "GSE64018 (RNA-seq)", GSE28521_B: "GSE28521, model B (microarray)", Velmeshev_tissue: "Velmeshev 2019, tissue level" };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function pill(l) { if (l === null || l === undefined) return '<span class="pill NT">not fitted</span>';
+    return '<span class="pill ' + (l === "Not testable" ? "NT" : l) + '">' + esc(LAB[l] || l) + "</span>"; }
+  function ok(v) { return v !== null && v !== undefined && !isNaN(v); }
+  function f3(v) { return ok(v) ? v.toFixed(3) : ""; }
+  function fP(v) { return ok(v) ? (v < 1e-4 ? v.toExponential(1) : v.toPrecision(3)) : ""; }
+  function ci(lo, hi) { return ok(lo) ? "[" + f3(lo) + ", " + f3(hi) + "]" : ""; }
+  function fold(v) { return ok(v) ? v.toFixed(2) + "-fold" : ""; }
+
+  if (!D || !window.ASDeqCore) { $("status").innerHTML = '<span class="err">The data file asdeq_data.js or asdeq_core.js was not found next to this page.</span>'; return; }
+  A = new window.ASDeqCore.Atlas(D);
+  $("q").disabled = false; $("go").disabled = false;
+  $("status").textContent = "Ready: " + D.ids.length.toLocaleString("en") + " genes can be looked up (" + D.pl.g.length.toLocaleString("en") + " measured in at least one cohort).";
+  $("ver").textContent = "Data version " + D.meta.data_version + " (built " + D.meta.data_built_on + "); page data built " + D.meta.page_built_on + "; package version " + D.meta.package_version + ".";
+  var GENERAL = ["G5", "G8", "G1", "G3", "G4"];
+  $("howto").innerHTML = GENERAL.map(function (id) { return "<p><b>[" + id + "]</b> " + esc(D.texts[id]) + "</p>"; }).join("") +
+    "<p>With a bound of your own, Equivalent and Inconclusive and both readings are recomputed here; Changed (screening) is a stored call and does not depend on the bound.</p>";
+
+  function plot(r) {
+    var B = r.query.bound_log2, rows = [];
+    r.cohorts.forEach(function (c) {
+      if (!c.tested) return;
+      rows.push({ name: NAMES[c.cohort], lo: c.lo, hi: c.hi, b: c.b, kind: "c" });
+      if (ok(c.b_resc)) rows.push({ name: "array on RNA-seq scale", lo: c.lo_resc, hi: c.hi_resc, b: c.b_resc, kind: "r" });
+    });
+    if (r.pooled.tested && r.pooled.k >= 2) {
+      rows.push({ name: "Pooled (k = " + r.pooled.k + ")", lo: r.pooled.lo, hi: r.pooled.hi, b: r.pooled.b_p, kind: "p" });
+      if (r.pooled.has28) rows.push({ name: "pooled, array rescaled", lo: r.pooled.lo_resc, hi: r.pooled.hi_resc, b: r.pooled.b_p_resc, kind: "r" });
+    }
+    if (!rows.length) return "";
+    var mn = -1.6 * B, mx = 1.6 * B;
+    rows.forEach(function (x) { mn = Math.min(mn, x.lo); mx = Math.max(mx, x.hi); });
+    var pad = (mx - mn) * 0.06; mn -= pad; mx += pad;
+    var W = 760, L = 220, R = 20, H = 26 * rows.length + 44, X = function (v) { return L + (v - mn) / (mx - mn) * (W - L - R); };
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" width="100%" role="img" aria-label="90% confidence intervals against the equivalence bound">';
+    s += '<rect x="' + X(-B) + '" y="6" width="' + (X(B) - X(-B)) + '" height="' + (H - 38) + '" fill="#e7f1ec"/>';
+    s += '<line x1="' + X(0) + '" x2="' + X(0) + '" y1="6" y2="' + (H - 32) + '" stroke="#9aa5ac" stroke-dasharray="2,3"/>';
+    rows.forEach(function (x, i) {
+      var y = 22 + 26 * i, col = x.kind === "r" ? "#7d8a92" : (x.kind === "p" ? "#1d2327" : "#2f5d62");
+      var st = x.kind === "r" ? ' style="fill:#5b6770;font-style:italic"' : (x.kind === "p" ? ' style="font-weight:600"' : "");
+      s += '<text x="' + (x.kind === "r" ? 22 : 8) + '" y="' + (y + 4) + '"' + st + ">" + esc(x.name) + "</text>";
+      s += '<line x1="' + X(x.lo) + '" x2="' + X(x.hi) + '" y1="' + y + '" y2="' + y + '" stroke="' + col + '" stroke-width="' + (x.kind === "p" ? 3 : 2) + '"' + (x.kind === "r" ? ' stroke-dasharray="5,3"' : "") + "/>";
+      if (x.kind === "p") s += '<rect x="' + (X(x.b) - 5) + '" y="' + (y - 5) + '" width="10" height="10" transform="rotate(45 ' + X(x.b) + " " + y + ')" fill="' + col + '"/>';
+      else s += '<circle cx="' + X(x.b) + '" cy="' + y + '" r="' + (x.kind === "r" ? 3 : 4) + '" fill="' + (x.kind === "r" ? "#fff" : col) + '" stroke="' + col + '"/>';
+    });
+    var yb = H - 20;
+    [-B, 0, B].forEach(function (v) {
+      s += '<text x="' + X(v) + '" y="' + yb + '" text-anchor="middle" style="fill:#5b6770">' + (v === 0 ? "0" : (v > 0 ? "+" : "") + v.toFixed(3)) + "</text>"; });
+    s += '<text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" style="fill:#5b6770">log2 fold change, autism vs control, with 90% CI; shaded: the equivalence bound</text>';
+    return s + "</svg>";
+  }
+
+  function render(r) {
+    var p = r.pooled, q = r.query, h = "";
+    var sym = q.symbol ? esc(q.symbol) : "no GENCODE v40 name";
+    h += '<section class="card"><div class="gene-head"><h2>' + sym + '</h2><span class="id">' + esc(q.ensembl) + "</span>";
+    h += '<span class="msg">bound &plusmn;' + q.bound_log2.toFixed(3) + " log2 (" + q.bound_fold.toFixed(3) + "-fold)" + (q.default ? ", default" : ", set by you") + "</span></div>";
+    h += '<div class="summary">';
+    h += '<div class="tile"><div class="k">Pooled, single-gene reading</div><div class="v">' + pill(p.label_single) + "</div></div>";
+    h += '<div class="tile"><div class="k">Pooled, atlas-wide reading</div><div class="v">' + pill(p.label_atlas) + "</div></div>";
+    h += '<div class="tile"><div class="k">Smallest excludable change</div><div class="v">' + (p.tested ? fold(p.smallest_fold) : "") + "</div></div></div>";
+    h += '<p class="sub" style="margin:10px 0 0">Use the single-gene reading when you chose this gene before looking at the atlas; the atlas-wide reading is adjusted for all genes tested. ' +
+         (p.tested ? "The smallest excludable change is the smallest fold change the data can rule out." : "") + "</p>";
+    if (!q.default) h += '<p class="sub" style="margin:6px 0 0">Changed (screening) is a stored call and is not recomputed for your bound.</p>';
+    h += '<div class="scroll" style="margin-top:12px">' + plot(r) + "</div></section>";
+
+    h += '<section class="card"><h3>Cohorts and the pooled reading</h3><div class="scroll"><table><thead><tr><th>Reading</th><th>log2 FC</th><th>SE</th><th>90% CI</th><th>P</th><th>Single-gene</th><th>Atlas-wide</th><th>Smallest excludable</th><th>Reason</th></tr></thead><tbody>';
+    r.cohorts.forEach(function (c) {
+      h += "<tr><td>" + esc(NAMES[c.cohort]) + '</td><td class="num">' + f3(c.b) + '</td><td class="num">' + f3(c.se) + '</td><td class="num">' + ci(c.lo, c.hi) +
+           '</td><td class="num">' + fP(c.p) + "</td><td>" + pill(c.label_single) + "</td><td>" + pill(c.label_atlas) + '</td><td class="num">' + fold(c.smallest_fold) + "</td><td>" + (c.nt || "") + "</td></tr>";
+    });
+    h += "<tr><td><b>Pooled" + (p.tested ? " (k = " + p.k + ")" : "") + '</b></td><td class="num">' + f3(p.b_p) + '</td><td class="num">' + f3(p.se_p) + '</td><td class="num">' + ci(p.lo, p.hi) +
+         '</td><td class="num">' + fP(p.p) + "</td><td>" + pill(p.label_single) + "</td><td>" + pill(p.label_atlas) + '</td><td class="num">' + fold(p.smallest_fold) + "</td><td>" + (p.nt || "") + "</td></tr>";
+    h += "</tbody></table></div>";
+    if (p.tested && p.k >= 2) h += '<p class="sub" style="margin:8px 0 0">Heterogeneity between cohorts: P = ' + fP(p.Qp) + ". Cohorts: " + esc(p.cohorts.split("+").map(function (c) { return NAMES[c]; }).join(", ")) + ".</p>";
+
+    var chg = [];
+    r.cohorts.forEach(function (c) { if (c.label_single !== c.label_single_main || c.label_atlas !== c.label_atlas_main) chg.push([NAMES[c.cohort], c.label_single_main, c.label_atlas_main, c.smallest_fold_main]); });
+    if (p.label_single !== p.label_single_main || p.label_atlas !== p.label_atlas_main) chg.push(["Pooled", p.label_single_main, p.label_atlas_main, p.smallest_fold_main]);
+    r.loo.forEach(function (l) { if (l.label_single !== l.label_single_main) chg.push(["Without " + NAMES[l.omitted], l.label_single_main, null, null]); });
+    if (r.re && r.re.label_single !== r.re.label_single_main) chg.push(["Random effects", r.re.label_single_main, null, null]);
+    if (chg.length) {
+      h += '<h3 style="margin-top:16px">Before the array-scale check [G8]</h3><p class="sub">The main reading, for comparison. These labels are not the result.</p><div class="scroll"><table><thead><tr><th>Reading</th><th>Single-gene</th><th>Atlas-wide</th><th>Smallest excludable</th></tr></thead><tbody>';
+      chg.forEach(function (x) { h += "<tr><td>" + esc(x[0]) + "</td><td>" + pill(x[1]) + "</td><td>" + (x[2] ? pill(x[2]) : "") + '</td><td class="num">' + fold(x[3]) + "</td></tr>"; });
+      h += "</tbody></table></div>";
+    }
+    h += "</section>";
+
+    if (r.loo.length || r.re) {
+      h += '<section class="card keep"><h3>Sensitivity readings</h3><p class="sub">Changed in these readings is the BH call within the reading [G2]; the array-scale check is applied.</p><div class="scroll"><table><thead><tr><th>Reading</th><th>log2 FC</th><th>90% CI</th><th>Single-gene</th></tr></thead><tbody>';
+      r.loo.forEach(function (l) { h += "<tr><td>Without " + esc(NAMES[l.omitted]) + '</td><td class="num">' + f3(l.b_p) + '</td><td class="num">' + ci(l.lo, l.hi) + "</td><td>" + pill(l.label_single) + "</td></tr>"; });
+      if (r.re) h += '<tr><td>Random effects (REML, Hartung-Knapp)</td><td class="num">' + f3(r.re.b_re) + '</td><td class="num">' + ci(r.re.lo_re, r.re.hi_re) + "</td><td>" + pill(r.re.label_single) + "</td></tr>";
+      h += "</tbody></table></div></section>";
+    }
+    var own = r.texts.filter(function (id) { return GENERAL.indexOf(id) < 0; }), gen = r.texts.filter(function (id) { return GENERAL.indexOf(id) >= 0; });
+    h += '<section class="card notes"><h3>Read with these notes</h3>' + own.map(function (id) { return "<p><b>[" + id + "]</b> " + esc(D.texts[id]) + "</p>"; }).join("") +
+         (gen.length ? '<p class="msg">Also ' + gen.map(function (id) { return "[" + id + "]"; }).join(", ") + ', under "How to read the result" below.</p>' : "") + "</section>";
+    $("out").innerHTML = h;
+  }
+
+  function bound() {
+    if (document.querySelector('input[name="bd"]:checked').value === "def") return { fold: null };
+    var f = parseFloat($("fold").value);
+    if (!(f > 1) || !isFinite(f)) return { error: "The bound must be one number above 1 (for example 1.5)." };
+    return { fold: f };
+  }
+  function run(pushHash) {
+    $("sugg").style.display = "none";
+    var g = $("q").value, bd = bound();
+    if (bd.error) { $("status").innerHTML = '<span class="err">' + esc(bd.error) + "</span>"; return; }
+    var r = A.lookup(g, bd.fold);
+    if (r.error) { $("status").innerHTML = '<span class="err">' + esc(r.error) + "</span>"; $("out").innerHTML = ""; return; }
+    $("status").textContent = "";
+    render(r);
+    if (pushHash) history.replaceState(null, "", "#gene=" + encodeURIComponent(g.trim()) + (bd.fold ? "&fold=" + bd.fold : ""));
+  }
+
+  var cur = -1;
+  function showSugg() {
+    var s = A.suggest($("q").value, 8), ul = $("sugg"); cur = -1;
+    if (!s.length || /^ENSG/i.test($("q").value)) { ul.style.display = "none"; return; }
+    ul.innerHTML = s.map(function (x) { return '<li role="option">' + esc(x) + "</li>"; }).join("");
+    ul.style.display = "block";
+  }
+  $("q").addEventListener("input", showSugg);
+  $("q").addEventListener("keydown", function (e) {
+    var li = $("sugg").querySelectorAll("li");
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      if (!li.length) return; e.preventDefault();
+      cur = (cur + (e.key === "ArrowDown" ? 1 : li.length - 1)) % li.length;
+      li.forEach(function (x, i) { x.className = i === cur ? "on" : ""; });
+    } else if (e.key === "Enter") {
+      if (cur >= 0 && li[cur]) $("q").value = li[cur].textContent;
+      run(true);
+    } else if (e.key === "Escape") $("sugg").style.display = "none";
+  });
+  $("sugg").addEventListener("mousedown", function (e) { if (e.target.tagName === "LI") { $("q").value = e.target.textContent; run(true); } });
+  $("q").addEventListener("blur", function () { setTimeout(function () { $("sugg").style.display = "none"; }, 150); });
+  $("go").addEventListener("click", function () { run(true); });
+  document.querySelectorAll('input[name="bd"]').forEach(function (x) { x.addEventListener("change", function () { if ($("q").value.trim()) run(true); }); });
+  $("fold").addEventListener("change", function () { document.querySelector('input[value="own"]').checked = true; if ($("q").value.trim()) run(true); });
+
+  var wasOpen = null, det = document.querySelector("details");
+  window.addEventListener("beforeprint", function () { wasOpen = det.open; det.open = true; });
+  window.addEventListener("afterprint", function () { if (wasOpen !== null) det.open = wasOpen; wasOpen = null; });
+
+  var hm = /gene=([^&]+)/.exec(location.hash);
+  if (hm) {
+    $("q").value = decodeURIComponent(hm[1]);
+    var fm = /fold=([0-9.]+)/.exec(location.hash);
+    if (fm) { $("fold").value = fm[1]; document.querySelector('input[value="own"]').checked = true; }
+    run(false);
+  }
+})();
+</script>
+</body>
+</html>

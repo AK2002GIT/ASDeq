@@ -1,0 +1,12 @@
+"file","stage","order","role","until","md5","verified_against_research_record"
+"settings.R","setup",0,"setup","","d214018ee4b21f4878d90a4e24c42399",TRUE
+"results/logs/01_input_md5.csv","setup",0,"setup","","b9a036cdf305c4c63f41814346ebff18",TRUE
+"R/02_tissue_level_and_platform.R","atlas",1,"run","","34b9d4255f04b817f9ae29e51e4bea15",TRUE
+"R/03_atlas_build.R","atlas",2,"run","","65e194c57796db30f666b6cd88071937",TRUE
+"R/04_development_full_read.R","development",3,"run","","fbea7af8ef86364ee3bfde3eee29461f",TRUE
+"R/08_validation_functions.R","reference",4,"support","","009d5386b6c28ca71696cdf57de9248d",TRUE
+"R/14_A8_functions.R","reference",5,"support","","9994f1fc9874d2e4324ffc9b5542872e",TRUE
+"R/15_A8_reference.R","reference",6,"run","","5cf876fd62f6b631bbb5808c73462306",TRUE
+"R/05_V1_reproduction.R","labels",7,"support","","9cf3b80675dad248eae09cb3c663e98b",TRUE
+"R/18_A8_atlas_relabel.R","labels",8,"run","# ======== Part 3","33adbeb7f5ecc582219603d50bc83b9b",TRUE
+"R/20_set_functions.R","files",9,"support","","caa4ac327e3e8629647130f737eb0db7",TRUE

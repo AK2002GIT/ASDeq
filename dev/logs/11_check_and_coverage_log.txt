@@ -1,0 +1,28 @@
+Section: 11_check_and_coverage | started 2026-12-07 11:03 | R version 4.6.0 (2026-04-24 ucrt) 
+
+ASDEQ_DATA_DIR for this run: D:/Academia/Anishkiran_Balasundar/ASDeq/release_assets 
+
+---- 1. document() ----
+
+---- 2. R CMD check (as CRAN, no manual) ----
+
+R CMD check: 0 errors | 0 warnings | 0 notes
+
+---- 3. coverage (covr, tests) ----
+           file lines covered percent
+       R/data.R     8       7    87.5
+ R/data_files.R    50      42    84.0
+   R/fallback.R   103      97    94.2
+       R/gene.R   183     183   100.0
+     R/labels.R    28      28   100.0
+    R/rebuild.R   291     228    78.4
+        R/set.R   103      93    90.3
+ R/set_engine.R   141     132    93.6
+      R/texts.R     9       8    88.9
+          TOTAL   916     818    89.3
+
+Lines never run by the tests: 98 (list in dev/logs/11_zero_coverage.csv)
+
+RESULT: errors 0 | warnings 0 | notes 0 | coverage 89.3 %
+
+# ---- END OF SECTION 1 ----

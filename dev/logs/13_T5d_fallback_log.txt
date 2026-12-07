@@ -1,0 +1,115 @@
+Section: 13_T5d_fallback | started 2026-11-15 14:03 | R version 4.6.0 (2026-04-24 ucrt) 
+Amendment of this run: ### Amendment 13 (15 Nov 2026, chat T-5d), results of Amendment 12 and the adoption of the fallback label in the package 
+Started by Ak (A13.0, approval time): 2026-11-15 14:03 
+
+md5 of atlas_L1_fallback_labels_A12.rds: a237366d686010bb4102d825f6775f27 (as in A13.12) 
+data version of the L1 file in the package now: L1-1 | md5 35ba6929c925e4b3319db1ed4a53b395 
+
+---- 1. files stage on the research results (package code with the array-scale check) ----
+done in 0.9 min
+                                file    bytes                              md5
+                        asdeq_L1.rds  7339812 3246ac581985bd0ab2a66ec52c4720f9
+              asdeq_expr_deciles.rds   191902 0b8028ed7c07c35ba387493fb9e81199
+         asdeq_shuffles_GSE64018.rds 68772241 6352fc5ffbaf350cf9bb70a206fbd5c6
+       asdeq_shuffles_GSE28521_B.rds 20381660 764e60e5f5a403d5e3259b32a430c305
+ asdeq_shuffles_Velmeshev_tissue.rds 68462690 68b63b93c4903ecf98e5aed1f11013db
+                release_manifest.csv      360 c0508c7b6fce46b411da1bdce063486a
+
+Against the old package files (the L1 tables are expected to differ now; the others must be TRUE):
+                                                item same_as_installed
+                                           L1 cohort             FALSE
+                                           L1 pooled             FALSE
+                                              L1 loo             FALSE
+                                               L1 re             FALSE
+                                            L1 genes              TRUE
+                                        L1 universes              TRUE
+                                         L1 platform              TRUE
+                                  expression deciles              TRUE
+         shuffle file GSE64018 (md5 in the manifest)              TRUE
+       shuffle file GSE28521_B (md5 in the manifest)              TRUE
+ shuffle file Velmeshev_tissue (md5 in the manifest)              TRUE
+genes, universes, platform, deciles and shuffle files unchanged: TRUE | shuffle md5 equal to release_assets: TRUE 
+
+---- 2. checks of A13.12 ----
+(b) c0 = 1: max difference pool 2.22e-16 | leave-one-out 0.00e+00 | random effects 0.00e+00 | same failed fits TRUE
+(c) against the T-6b file: max difference of rescaled b, SE and fallback fold 1.78e-15
+(d) genes with k >= 2: 17443 | Equivalent atlas-wide 1143 | single-gene 4607 
+(f) G6PD: k 3 | main Equivalent / Inconclusive | 1.187-fold | rescaled b 0.1948 SE 0.1539 | fallback Inconclusive / Inconclusive | 1.364-fold
+
+---- 3. label counts, main (rows) against after the check (columns) ----
+GSE28521 cohort rows, single-gene: 
+              after
+main           Inconclusive
+  Equivalent           1376
+  Inconclusive         5312
+GSE28521 cohort rows, atlas-wide: 
+              after
+main           Inconclusive
+  Inconclusive         6688
+pooled k >= 2, single-gene: 
+              after
+main           Changed Equivalent Inconclusive
+  Changed            3          0            0
+  Equivalent         0       4607         1239
+  Inconclusive       0          0        11594
+pooled k >= 2, atlas-wide: 
+              after
+main           Changed Equivalent Inconclusive
+  Changed            3          0            0
+  Equivalent         0       1143         1599
+  Inconclusive       0          0        14698
+pooled k = 1, single-gene: 
+              after
+main           Changed Equivalent Inconclusive
+  Changed          292          0            0
+  Equivalent         0         57           19
+  Inconclusive       0          0        10191
+leave-one-out, without GSE64018: 
+              after
+main           Changed Equivalent Inconclusive
+  Changed           10          0            0
+  Equivalent         0        969         1926
+  Inconclusive       0          0         3397
+leave-one-out, without GSE28521_B: 
+              after
+main           Changed Equivalent Inconclusive
+  Changed          103          0            0
+  Equivalent         0       2139            0
+  Inconclusive       0          0         4060
+leave-one-out, without Velmeshev_tissue: 
+              after
+main           Changed Equivalent Inconclusive
+  Changed         1472          0            0
+  Equivalent         0        500         1523
+  Inconclusive       0          0         2807
+random effects: 
+              after
+main           Changed Equivalent Inconclusive <NA>
+  Changed            1          0            0    0
+  Equivalent         0        605          491    0
+  Inconclusive       0          0         5204    0
+  <NA>               0          0            0    1
+random-effects refits with the array rescaled that failed: 0 
+
+---- 4. verdict ----
+                     check pass
+            rest_unchanged TRUE
+               shuffle_md5 TRUE
+  b_main_labels_equal_L1_1 TRUE
+ b_main_numbers_equal_L1_1 TRUE
+         b_c0_1_gives_main TRUE
+              c_same_genes TRUE
+                 c_same_c0 TRUE
+         c_fallback_labels TRUE
+             c_main_labels TRUE
+            c_has_GSE28521 TRUE
+                 c_numbers TRUE
+                      d_U1 TRUE
+                 e_k1_rows TRUE
+                    f_G6PD TRUE
+      no_forbidden_columns TRUE
+
+All checks passed. inst/extdata/asdeq_L1.rds replaced by L1-2 | md5 3246ac581985bd0ab2a66ec52c4720f9 | size 7.00 MB 
+The old L1-1 file is kept at D:/Academia/Anishkiran_Balasundar/ASDeq/rebuild_check/T5d/asdeq_L1_L1-1_before_T5d.rds 
+
+# ---- END OF SECTION 1 ----

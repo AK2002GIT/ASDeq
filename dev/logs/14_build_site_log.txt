@@ -1,0 +1,9 @@
+Section: 14_build_site | started 2026-12-07 11:01 | R version 4.6.0 (2026-04-24 ucrt) 
+
+gene index: 62644 IDs | 61498 with a GENCODE v40 name
+cohort lo/hi against b -/+ 1.645 SE, max difference: 0 
+written: site/asdeq_data.js | 7.64 MB
+asdeq_gene() for 301 genes at the default bound and at 1.1 and 1.5: 0.1 min
+written: D:/Academia/Anishkiran_Balasundar/ASDeq/rebuild_check/T5d/site_check.json | 6.18 MB
+
+# ---- END OF SECTION 1 ----

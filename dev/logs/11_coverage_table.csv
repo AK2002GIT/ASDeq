@@ -1,0 +1,11 @@
+"file","lines","covered","percent"
+"R/data.R",8,7,87.5
+"R/data_files.R",50,42,84
+"R/fallback.R",103,97,94.2
+"R/gene.R",183,183,100
+"R/labels.R",28,28,100
+"R/rebuild.R",291,228,78.4
+"R/set.R",103,93,90.3
+"R/set_engine.R",141,132,93.6
+"R/texts.R",9,8,88.9
+"TOTAL",916,818,89.3

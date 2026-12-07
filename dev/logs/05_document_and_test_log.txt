@@ -1,4 +1,4 @@
-Section: 05_document_and_test | started 2026-12-07 12:36 | R version 4.6.0 (2026-04-24 ucrt) 
+Section: 05_document_and_test | started 2026-12-07 13:57 | R version 4.6.0 (2026-04-24 ucrt) 
 devtools 2.5.2 | roxygen2 8.1.1 | testthat 3.3.2 | data.table 1.18.6.1 
 
 ---- 1. document() ----
@@ -34,7 +34,7 @@ set-real: ......................................................................
 set-toy: .......................................................
 texts: .......................
 
-══ DONE ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+══ DONE ═══════════════════════════════════════════════════════════════════════════════════════════════
 
 ---- 3. results per test ----
               file
@@ -114,160 +114,160 @@ texts: .......................
       test-texts.R
       test-texts.R
       test-texts.R
-                                                                                                                          test nb failed
-                                                         the packaged manifest lists the three shuffle files with md5 and size  4      0
-                                                                             a file in the setting folder is found and checked  2      0
-                                                                  a missing file without an address stops with a clear message  3      0
-                                 a download goes to the cache, is checked, and is found next time; a wrong checksum removes it  6      0
-                                              the data folder follows option, then environment variable, then the cache folder  3      0
-                                                                 the data file has the expected shape and no forbidden content  4      0
-                                                                     the rule constants equal the ones used to build the atlas  2      0
-                                                      every label field is filled; the one random-effects gap is the known one  4      0
-                                                                      the pooled table can be recomputed from the cohort table  1      0
-                                             interval, TOST and atlas-wide q of the pooled table recompute (genes with k >= 2)  8      0
-                                                                              the label rules reproduce the stored main labels  4      0
-                                           the array-scale check reproduces the stored labels (data version 2, stored as L1-2) 24      0
-                                the check only turns Equivalent into Inconclusive, and the U1 counts of Amendment 13 come back 11      0
-                                                                          the R/25 example gives the labels worked out by hand 10      0
-                                                the GSE28521 cohort rows get the same check; other cohort rows are not touched  6      0
-                                                                        only Equivalent can change, and only into Inconclusive  7      0
-                               leave-one-out and random effects: c0 = 1 changes nothing, and c0 = 0.25 rescales the array only  6      0
-                                                            G6PD is found by symbol and by Ensembl ID, with one row per cohort  4      0
-                                        cohort estimates equal the original analysis (1e-8; Velmeshev to the 6 typed decimals)  6      0
-                                       the pooled row has k = 3 and equals the original analysis within the rounding allowance  4      0
-                                                                          the printed values of the original analysis come out  5      0
-                                     TOST P at the five bounds is within 5% of the printed values and gives the same decisions  2      0
- labels and warning texts of the pooled G6PD row: main reading as in the original analysis, result after the array-scale check 13      0
-                                                         a symbol, an Ensembl ID and an ID with a version give the same result 11      0
-                                                                                             the result has the expected parts  7      0
-                                                                with the default bound the stored labels and numbers come back  6      0
-                                                 recomputing at the default bound gives the stored labels (cohorts and pooled)  1      0
-                                                                              a user bound keeps Changed and widens Equivalent  5      0
-                                                               a gene that no cohort measured is Not testable and still prints  5      0
-                               every Ensembl ID of the results tables can be looked up, also the ones with no GENCODE v40 name  5      0
-                                                                                          bad input stops with a clear message  6      0
-                                                                                     the display texts that apply are attached 10      0
-                                                             the pipeline copies match the md5 list and every script is listed  8      0
-                                                                                  a dry run prints the plan and writes nothing 16      0
-                                                                                 the dry run counts the input files that exist  9      0
-                                                  stages that are left out need their results, and the stage names are checked  7      0
-                                             a changed pipeline script is found, and a real run refuses to start with problems  4      0
-                                                           settings.R is written with the three paths and nothing else changed  7      0
-                                                             the work folder gets the scripts, the input record and settings.R  4      0
-                                                                                   the packages named in the scripts are found  7      0
-                               the cohort copies match their md5 list, and the cohorts stage checks the name of the raw folder 13      0
-                         the cohorts settings.R gets the data folder and nothing else changes; the work folder gets the copies  6      0
-                                        the cohorts check compares part by part and marks the parts that the later stages read 11      0
-                            the cohorts stage runs the scripts in their own folder, writes the check and stops on a difference  6      0
-                                                    a script runs in its own R process; the stop marker and an error exit work  7      0
-                                         the files stage builds the data file, the shuffle files, the manifest and the deciles 24      0
-                                  the files stage stops on wrong reference runs, missing results and a missing reference cache  3      0
-                                                               the bound is 0.263 log2 by default and a user fold is converted  5      0
-                                                                                  the 90% interval is b plus or minus 1.645 SE  2      0
-                                                                                    TOST P follows the normal form of rule 2.2  4      0
-                                                                          the smallest excludable change is 2^(|b| + 1.645 SE)  7      0
-                                                    single-gene labels: Changed, Equivalent, Inconclusive and the strict edges  2      0
-                                                       atlas-wide labels use q < 0.05 and not-testable units are named as such  2      0
-                                                                         a missing value needed for a label stops the function  2      0
-                                                                               a user bound changes Equivalent but not Changed  3      0
-                                                              Changed is shown as Changed (screening) and nothing else changes  2      0
-                                                              fixed-effect pooling of two cohorts matches the hand calculation  9      0
-                                                                  one cohort pools to itself, and unusable cohorts are dropped  4      0
-                                        the oxidative phosphorylation set reproduces the research numbers (cohorts and pooled) 51      0
-                                                          A11.1 printed numbers: genes, means, intervals, shuffle P and labels 11      0
-                                               leave-one-out, random effects and matched random sets equal the research tables 40      0
-                               a user bound keeps the shuffle P and Changed, and moves Equivalent and the smallest change rule  4      0
-                                                  several sets: BH columns, symbols, a set too small, a set with unknown genes  7      0
-                                                              asdeq_set does not change the random number stream of the caller  1      0
-                                                                             bad input to asdeq_set stops with a clear message  3      0
-                                           S1 in GSE64018: mean, SE, shuffle P, interval, TOST, smallest change, label, checks 14      0
-                                                                                            S1 in the other cohorts and pooled 14      0
-                              S1 Not testable rules, low coverage, single cohort, three cohorts, leave-one-out, random effects 11      0
-                                                                                label rule, multiple sets and empty-text guard  6      0
-                                                              S1 same input twice is identical, and gene order does not matter  3      0
-                                                  input matching: IDs with versions, unique symbols, duplicates, unknown genes  4      0
-                                               matched random sets keep the expression deciles of the set and are reproducible  3      0
-                                                           the display texts file has every id, no duplicate and no empty text  4      0
-                                                                         asdeq_text returns the text and refuses an unknown id  3      0
-                                                                       the fixed numbers of the approved texts are still there 14      0
-                                                                              no text uses the phrase the author does not want  2      0
- skipped error warning
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
-   FALSE FALSE       0
+                                                                                                                          test
+                                                         the packaged manifest lists the three shuffle files with md5 and size
+                                                                             a file in the setting folder is found and checked
+                                                                  a missing file without an address stops with a clear message
+                                 a download goes to the cache, is checked, and is found next time; a wrong checksum removes it
+                                              the data folder follows option, then environment variable, then the cache folder
+                                                                 the data file has the expected shape and no forbidden content
+                                                                     the rule constants equal the ones used to build the atlas
+                                                      every label field is filled; the one random-effects gap is the known one
+                                                                      the pooled table can be recomputed from the cohort table
+                                             interval, TOST and atlas-wide q of the pooled table recompute (genes with k >= 2)
+                                                                              the label rules reproduce the stored main labels
+                                           the array-scale check reproduces the stored labels (data version 2, stored as L1-2)
+                                the check only turns Equivalent into Inconclusive, and the U1 counts of Amendment 13 come back
+                                                                          the R/25 example gives the labels worked out by hand
+                                                the GSE28521 cohort rows get the same check; other cohort rows are not touched
+                                                                        only Equivalent can change, and only into Inconclusive
+                               leave-one-out and random effects: c0 = 1 changes nothing, and c0 = 0.25 rescales the array only
+                                                            G6PD is found by symbol and by Ensembl ID, with one row per cohort
+                                        cohort estimates equal the original analysis (1e-8; Velmeshev to the 6 typed decimals)
+                                       the pooled row has k = 3 and equals the original analysis within the rounding allowance
+                                                                          the printed values of the original analysis come out
+                                     TOST P at the five bounds is within 5% of the printed values and gives the same decisions
+ labels and warning texts of the pooled G6PD row: main reading as in the original analysis, result after the array-scale check
+                                                         a symbol, an Ensembl ID and an ID with a version give the same result
+                                                                                             the result has the expected parts
+                                                                with the default bound the stored labels and numbers come back
+                                                 recomputing at the default bound gives the stored labels (cohorts and pooled)
+                                                                              a user bound keeps Changed and widens Equivalent
+                                                               a gene that no cohort measured is Not testable and still prints
+                               every Ensembl ID of the results tables can be looked up, also the ones with no GENCODE v40 name
+                                                                                          bad input stops with a clear message
+                                                                                     the display texts that apply are attached
+                                                             the pipeline copies match the md5 list and every script is listed
+                                                                                  a dry run prints the plan and writes nothing
+                                                                                 the dry run counts the input files that exist
+                                                  stages that are left out need their results, and the stage names are checked
+                                             a changed pipeline script is found, and a real run refuses to start with problems
+                                                           settings.R is written with the three paths and nothing else changed
+                                                             the work folder gets the scripts, the input record and settings.R
+                                                                                   the packages named in the scripts are found
+                               the cohort copies match their md5 list, and the cohorts stage checks the name of the raw folder
+                         the cohorts settings.R gets the data folder and nothing else changes; the work folder gets the copies
+                                        the cohorts check compares part by part and marks the parts that the later stages read
+                            the cohorts stage runs the scripts in their own folder, writes the check and stops on a difference
+                                                    a script runs in its own R process; the stop marker and an error exit work
+                                         the files stage builds the data file, the shuffle files, the manifest and the deciles
+                                  the files stage stops on wrong reference runs, missing results and a missing reference cache
+                                                               the bound is 0.263 log2 by default and a user fold is converted
+                                                                                  the 90% interval is b plus or minus 1.645 SE
+                                                                                    TOST P follows the normal form of rule 2.2
+                                                                          the smallest excludable change is 2^(|b| + 1.645 SE)
+                                                    single-gene labels: Changed, Equivalent, Inconclusive and the strict edges
+                                                       atlas-wide labels use q < 0.05 and not-testable units are named as such
+                                                                         a missing value needed for a label stops the function
+                                                                               a user bound changes Equivalent but not Changed
+                                                              Changed is shown as Changed (screening) and nothing else changes
+                                                              fixed-effect pooling of two cohorts matches the hand calculation
+                                                                  one cohort pools to itself, and unusable cohorts are dropped
+                                        the oxidative phosphorylation set reproduces the research numbers (cohorts and pooled)
+                                                          A11.1 printed numbers: genes, means, intervals, shuffle P and labels
+                                               leave-one-out, random effects and matched random sets equal the research tables
+                               a user bound keeps the shuffle P and Changed, and moves Equivalent and the smallest change rule
+                                                  several sets: BH columns, symbols, a set too small, a set with unknown genes
+                                                              asdeq_set does not change the random number stream of the caller
+                                                                             bad input to asdeq_set stops with a clear message
+                                           S1 in GSE64018: mean, SE, shuffle P, interval, TOST, smallest change, label, checks
+                                                                                            S1 in the other cohorts and pooled
+                              S1 Not testable rules, low coverage, single cohort, three cohorts, leave-one-out, random effects
+                                                                                label rule, multiple sets and empty-text guard
+                                                              S1 same input twice is identical, and gene order does not matter
+                                                  input matching: IDs with versions, unique symbols, duplicates, unknown genes
+                                               matched random sets keep the expression deciles of the set and are reproducible
+                                                           the display texts file has every id, no duplicate and no empty text
+                                                                         asdeq_text returns the text and refuses an unknown id
+                                                                       the fixed numbers of the approved texts are still there
+                                                                              no text uses the phrase the author does not want
+ nb failed skipped error warning
+  4      0   FALSE FALSE       0
+  2      0   FALSE FALSE       0
+  3      0   FALSE FALSE       0
+  6      0   FALSE FALSE       0
+  3      0   FALSE FALSE       0
+  4      0   FALSE FALSE       0
+  2      0   FALSE FALSE       0
+  4      0   FALSE FALSE       0
+  1      0   FALSE FALSE       0
+  8      0   FALSE FALSE       0
+  4      0   FALSE FALSE       0
+ 24      0   FALSE FALSE       0
+ 11      0   FALSE FALSE       0
+ 10      0   FALSE FALSE       0
+  6      0   FALSE FALSE       0
+  7      0   FALSE FALSE       0
+  6      0   FALSE FALSE       0
+  4      0   FALSE FALSE       0
+  6      0   FALSE FALSE       0
+  4      0   FALSE FALSE       0
+  5      0   FALSE FALSE       0
+  2      0   FALSE FALSE       0
+ 13      0   FALSE FALSE       0
+ 11      0   FALSE FALSE       0
+  7      0   FALSE FALSE       0
+  6      0   FALSE FALSE       0
+  1      0   FALSE FALSE       0
+  5      0   FALSE FALSE       0
+  5      0   FALSE FALSE       0
+  5      0   FALSE FALSE       0
+  6      0   FALSE FALSE       0
+ 10      0   FALSE FALSE       0
+  8      0   FALSE FALSE       0
+ 16      0   FALSE FALSE       0
+  9      0   FALSE FALSE       0
+  7      0   FALSE FALSE       0
+  4      0   FALSE FALSE       0
+  7      0   FALSE FALSE       0
+  4      0   FALSE FALSE       0
+  7      0   FALSE FALSE       0
+ 13      0   FALSE FALSE       0
+  6      0   FALSE FALSE       0
+ 11      0   FALSE FALSE       0
+  6      0   FALSE FALSE       0
+  7      0   FALSE FALSE       0
+ 24      0   FALSE FALSE       0
+  3      0   FALSE FALSE       0
+  5      0   FALSE FALSE       0
+  2      0   FALSE FALSE       0
+  4      0   FALSE FALSE       0
+  7      0   FALSE FALSE       0
+  2      0   FALSE FALSE       0
+  2      0   FALSE FALSE       0
+  2      0   FALSE FALSE       0
+  3      0   FALSE FALSE       0
+  2      0   FALSE FALSE       0
+  9      0   FALSE FALSE       0
+  4      0   FALSE FALSE       0
+ 51      0   FALSE FALSE       0
+ 11      0   FALSE FALSE       0
+ 40      0   FALSE FALSE       0
+  4      0   FALSE FALSE       0
+  7      0   FALSE FALSE       0
+  1      0   FALSE FALSE       0
+  3      0   FALSE FALSE       0
+ 14      0   FALSE FALSE       0
+ 14      0   FALSE FALSE       0
+ 11      0   FALSE FALSE       0
+  6      0   FALSE FALSE       0
+  3      0   FALSE FALSE       0
+  4      0   FALSE FALSE       0
+  3      0   FALSE FALSE       0
+  4      0   FALSE FALSE       0
+  3      0   FALSE FALSE       0
+ 14      0   FALSE FALSE       0
+  2      0   FALSE FALSE       0
 
 TOTAL: 564 expectations | failed 0 | errors 0 | warnings 0 | skipped 0
 

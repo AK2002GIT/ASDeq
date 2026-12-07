@@ -49,3 +49,12 @@
 - README.md: full draft with every failure note; to be proofread on LM Studio.
 - Still open: copying dev/R-CMD-check.yaml to .github/workflows by hand; the repository setup (Ak, GitHub Desktop); whether gene
   sets get the array-scale check (T-7); the layers file (L2 to L4) is still not built.
+
+# Chat T-5i (7 Dec 2026): page badge removed, version 1.0.1
+
+- site/index.html: the header badge "working name, development version" and its two .badge style rules removed; nothing else changed.
+- site/asdeq_data.js: only "package_version" changed from 1.0.0 to 1.0.1 (edited in place; the page data were not rebuilt, so
+  "page data built 2026-12-07 11:01" stays true). dev/14_build_site.R would give the same file apart from that time stamp.
+- DESCRIPTION Version 1.0.1; README: "(ASDeq is a working name.)" removed (Ak's choice) and status line 1.0.1; NEWS.md added.
+- inst/extdata/release_manifest.csv unchanged: the three shuffle files stay assets of release v1.0.0 (same files, same md5).
+- Files before the change: ..\rebuild_check\T5i\before. Checks: node dev/site_check.js, then source("dev/18_T5i_check.R").

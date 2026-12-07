@@ -1,6 +1,6 @@
 # ASDeq
 
-**What autistic-cortex expression data can rule out, gene by gene.** (ASDeq is a working name.)
+**What autistic-cortex expression data can rule out, gene by gene.**
 
 ASDeq is an R package and a one-gene web page built on an atlas of case-control expression differences in the autistic
 human cortex. Most genes in such studies are "not significant", and a "not significant" gene is usually read as unchanged.
@@ -8,7 +8,7 @@ ASDeq tests that reading. For each gene, it reports whether the data show the ge
 smaller than a set bound), whether the data are **Inconclusive** (they cannot tell), or whether the gene is **Changed
 (screening)**, and it gives the **smallest excludable change**: the smallest fold change that the data can rule out.
 
-Status: version 1.0.0, data version 2 (15 November 2026). The numbers below are those of this data version.
+Status: version 1.0.1, data version 2 (15 November 2026). The numbers below are those of this data version.
 
 ## What is inside
 

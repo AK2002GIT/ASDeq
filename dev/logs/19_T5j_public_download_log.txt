@@ -1,0 +1,13 @@
+19_T5j_public_download | 2026-12-07 17:54 | R version 4.6.0 (2026-04-24 ucrt)
+Token off: GITHUB_PAT and GITHUB_TOKEN empty | empty cache C:\Users\ASUS\AppData\Local\Temp\Rtmp2XV7YJ/asdeq_T5j_175418/cache/R/ASDeq
+1 repository public: yes (AK2002GIT/ASDeq)
+2 release v1.0.1 downloaded without a token and installed: version 1.0.1 (10495 KB tarball)
+3 asdeq_shuffles_GSE64018.rds | 68.8 MB | md5 6352fc5ffbaf350cf9bb70a206fbd5c6 ok | 10 s | from https://github.com/AK2002GIT/ASDeq/releases/download/v1.0.0/asdeq_shuffles_GSE64018.rds
+3 asdeq_shuffles_GSE28521_B.rds | 20.4 MB | md5 764e60e5f5a403d5e3259b32a430c305 ok | 4 s | from https://github.com/AK2002GIT/ASDeq/releases/download/v1.0.0/asdeq_shuffles_GSE28521_B.rds
+3 asdeq_shuffles_Velmeshev_tissue.rds | 68.5 MB | md5 68b63b93c4903ecf98e5aed1f11013db ok | 11 s | from https://github.com/AK2002GIT/ASDeq/releases/download/v1.0.0/asdeq_shuffles_Velmeshev_tissue.rds
+4 GSE64018 | label Changed (screening) | largest difference to research 3.1e-16 | same
+4 GSE28521_B | label Equivalent | largest difference to research 4.4e-16 | same
+4 Velmeshev_tissue | label Inconclusive | largest difference to research 3.3e-16 | same
+4 pooled | label Equivalent | largest difference to research 8.3e-17 | same
+PUBLIC DOWNLOAD TEST PASSED in 1 min
+status: finished

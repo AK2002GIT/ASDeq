@@ -58,3 +58,10 @@
 - DESCRIPTION Version 1.0.1; README: "(ASDeq is a working name.)" removed (Ak's choice) and status line 1.0.1; NEWS.md added.
 - inst/extdata/release_manifest.csv unchanged: the three shuffle files stay assets of release v1.0.0 (same files, same md5).
 - Files before the change: ..\rebuild_check\T5i\before. Checks: node dev/site_check.js, then source("dev/18_T5i_check.R").
+
+# Chat T-5j (7 Dec 2026): repository made public, download test without a token
+- Ak made AK2002GIT/ASDeq public (17:52 IST). dev/19_T5j_public_download.R runs as a visitor (GITHUB_PAT and GITHUB_TOKEN off,
+  empty cache through R_USER_CACHE_DIR, temporary library): repository public yes; release v1.0.1 tarball downloaded without a
+  token and installed (1.0.1); the three shuffle files downloaded from release v1.0.0 with matching md5s; asdeq_set() on the
+  oxidative phosphorylation control gave the research labels in all four readings (largest difference 4.4e-16). Passed in 1 min
+  (log dev/logs/19_T5j_public_download_log.txt). No package code or data changed.

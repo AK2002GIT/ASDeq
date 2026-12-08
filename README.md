@@ -205,4 +205,5 @@ in `inst/pipeline`. Their comments keep the names used during the research.
 
 ## Citation
 
-Balasundar A (2026) [ASDeq citation].
+Balasundar A (2026) ASDeq v1.0.1: an equivalence resource for gene expression in the autistic human cortex. Zenodo.
+https://doi.org/10.5281/zenodo.24937940
